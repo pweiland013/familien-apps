@@ -68,8 +68,20 @@ details{margin-top:24px}summary{min-height:44px;cursor:pointer;font-weight:700;c
 .box{border-radius:18px;padding:10px 14px;background:var(--c);color:var(--dark);display:flex;gap:12px;align-items:center;min-height:52px}.box b{display:block;line-height:1.3;overflow-wrap:anywhere;font-weight:800}.box small{display:block;font-size:14px;font-weight:600;line-height:1.35}.box .warn{color:#8f2320}
 .trip .box{background:none;border:2px dashed var(--line);color:var(--soft);min-height:42px;padding:6px 12px}.trip time{padding-top:9px}.past{opacity:.5}
 .strip{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:3px 16px;scrollbar-width:none}.strip button{flex:none;background:var(--card)}.strip [aria-pressed=true]{background:#ffcbdc;color:var(--dark)}
-.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:18px 12px}.week h2{margin:0 0 8px;font-size:18px}
-.week .l{display:block;width:100%;text-align:left;margin-bottom:6px;background:#b9dcf5;color:var(--dark);overflow-wrap:anywhere}.week small{display:block;font-weight:600;font-size:14px}
+h3{font-size:16px;font-weight:800;margin:22px 0 8px;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.seg button{background:var(--card)}.seg [aria-pressed=true]{background:#ffcbdc;color:var(--dark)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:10px;border-radius:22px;background:var(--card);text-align:left;font-weight:600;line-height:1.3}
+.ev time{display:grid;justify-items:center;align-content:center;height:68px;border-radius:16px;background:linear-gradient(170deg,#ffffff59,#fff0 60%),var(--c);color:var(--dark);font-size:13px;font-weight:700;line-height:1.15}.ev time b{font-size:26px;font-weight:900;line-height:1}
+.ev strong{display:block;font-size:17px;font-weight:800;overflow-wrap:anywhere}.ev small{display:block;font-size:14px;color:var(--soft)}
+.tag{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:99px;background:var(--c);color:var(--dark);font-size:13px;font-weight:700}
+.hb{display:block;width:100%;padding:14px;border-radius:24px;background:linear-gradient(165deg,#ffffff59,#fff0 55%),var(--c);color:var(--dark);text-align:left;font-weight:600;line-height:1.35}
+.hb .h{display:flex;gap:12px;align-items:center}.hb .h svg{flex:none;width:48px;height:48px;padding:10px;border-radius:16px;background:#fffdfb;stroke:var(--dark);stroke-width:1.8}.hb strong{display:block;font-size:20px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}.hb small{display:block;font-size:14px}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 10px;font-size:13px;font-weight:800;text-align:center}.dots i{font-style:normal;padding:4px 0;border-radius:10px;background:#ffffff66;opacity:.65}.dots .on{background:var(--dark);color:#fff;opacity:1}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px}.day{padding:12px 10px 10px;border-radius:22px;background:var(--card)}.day.now{box-shadow:inset 0 0 0 2.5px #f2a3be}
+.day h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px 4px;font-size:17px}.day h2 button{min-width:44px;padding:0;font-size:22px;line-height:1;background:none;color:var(--soft)}
+.day .l{display:block;width:100%;text-align:left;margin-bottom:5px;padding:6px 10px;border-radius:12px;background:var(--c);color:var(--dark);font-weight:800;line-height:1.25;overflow-wrap:anywhere}.day .l small{display:block;font-weight:600;font-size:13px}
+.tb{display:grid;grid-template-columns:22px 92px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px;padding:8px 10px;border-radius:18px;background:var(--card)}.tb b{font-weight:900;text-align:center}.tb div{display:grid;gap:4px}.tb div input{min-height:38px!important;padding:4px 8px!important;border-radius:10px!important}.tb>input{min-height:80px!important;font-weight:800}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .set label,dialog label{font-weight:700;font-size:15px}
 </style>
@@ -114,8 +126,9 @@ ball:['Ball','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l3.800 2.800-1.500 4.400H
 pfote:['Pfote','M12 12c3 0 5.500 3 5.500 5.500 0 3-3 2.500-5.500 2.500s-5.500.5-5.500-2.500C6.500 15 9 12 12 12zM5 9.500v1.500M9.500 5v2M14.500 5v2M19 9.500v1.500'],
 haus:['Haus','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z']};
 const sym=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${(SYM[k]||SYM.stern)[1]}"/></svg>`;
-const FIX={heute:['Heute','rot','sonne'],morgen:['Morgen','gelb','mond'],spaeter:['Später','violett','wolke']},VIEWS=['ordner','plan','termine','hobbys','woche'];
-let ready=false,view='ordner',planDate='',form=null,undo=null,toastT;
+const CAT={allgemein:['Allgemein','violett'],schule:['Schule','blau']},farbe=n=>{let x=7;for(const c of n.trim().toLowerCase())x=(x*31+c.charCodeAt(0))%997;return Object.keys(PAL)[x%7]};
+const FIX={heute:['Heute','rot','sonne'],morgen:['Morgen','gelb','mond'],spaeter:['Später','violett','wolke']},VIEWS=['ordner','plan','termine','hobbys','woche','tabelle'];
+let ready=false,view='ordner',evCat='alle',TB=null,planDate='',form=null,undo=null,toastT;
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},plus=(s,n)=>{const d=dt(s);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
 const today=()=>iso(new Date()),diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
@@ -133,7 +146,7 @@ const clean=o=>{const R={};for(const c of COLS){R[c]={};for(const[i,d]of Object.
   for(const t of Object.values(R.tasks)){t.title=String(t.title||'Aufgabe');t.mins=+t.mins||30;t.day=D(t.day);t.due=D(t.due);t.doneOn=D(t.doneOn)}
   for(const h of Object.values(R.hobbies)){h.mins=+h.mins||60;h.travel=+h.travel||0;h.every=+h.every===2?2:1;h.days=Array.isArray(h.days)?h.days.map(Number):[];h.start=T(h.start);for(const k of['anchor','pfrom','pto','doneOn'])h[k]=D(h[k])}
   for(const l of Object.values(R.lessons)){l.start=T(l.start)||'08:00';l.end=T(l.end)||'08:45'}
-  for(const[i,e]of Object.entries(R.events)){e.day=D(e.day);e.to=D(e.to);e.start=T(e.start);e.end=T(e.end);e.travel=+e.travel||0;if(!e.day)delete R.events[i]}
+  for(const[i,e]of Object.entries(R.events)){e.day=D(e.day);e.to=D(e.to);e.start=T(e.start);e.end=T(e.end);e.travel=+e.travel||0;e.cat=e.cat==='schule'?'schule':'allgemein';if(!e.day)delete R.events[i]}
   for(const[i,f]of Object.entries(R.free)){f.from=D(f.from);f.to=D(f.to)||f.from;if(!f.from)delete R.free[i]}
   const m=R.settings.main;if(m){if(D(m.off)>=today())R.free.xalt={name:'Schulfrei',from:today(),to:m.off};delete m.off}
   return R};
@@ -156,7 +169,7 @@ const monday=d=>plus(d,1-wday(d));
 function hobbyOff(h,d){if(!h.days.includes(wday(d)))return null;if(h.every===2&&h.anchor&&Math.abs(diff(monday(h.anchor),monday(d))/7)%2)return null;
   if((h.pfrom||h.pto)&&(!h.pfrom||d>=h.pfrom)&&(!h.pto||d<=h.pto))return'macht Pause'+(h.pto?' bis '+nice(h.pto):'');
   if(h.hol==='aus'&&off(d)?.kind==='ferien')return'fällt in den Ferien aus';return''}
-const eventOn=(e,d)=>e.day<=d&&d<=(e.to||e.day),allDay=e=>!e.start||(e.to&&e.to>e.day);
+const eventOn=(e,d)=>e.day<=d&&d<=(e.to||e.day),allDay=e=>!e.start||(e.to&&e.to>e.day),multi=e=>e.to&&e.to>e.day;
 
 const order=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(b.prio?1:0)-(a.prio?1:0)||(a.at||0)-(b.at||0);
 function inList(v,t){const n=today(),m=plus(n,1);
@@ -167,16 +180,17 @@ const urgent=t=>!t.done&&t.due&&t.due<=plus(today(),1)&&(!t.day||t.day>t.due);
 /* Tagesplan: feste Zeiten mit Fahrt, dann Dringendes, Hobbys möglichst spät, dann der Rest */
 function plan(date,now){
   const P=prefs(),isT=date===today(),wd=wday(date),to=tm(P.to),from=Math.max(tm(P.from),isT?Math.ceil(now/5)*5:0),fix=[],over=[],skip=[],PAUSE=10,free=off(date);
-  if(!free)list('lessons').filter(l=>+l.wd===wd).forEach(l=>fix.push({s:tm(l.start),e:tm(l.end),name:l.name,k:'lesson',tr:0}));
+  /* Mehrtägige Schultermine (Klassenfahrt) ersetzen den Stundenplan; gleiche Fächer direkt hintereinander werden zusammengefasst */
+  if(!free&&!list('events').some(e=>e.cat==='schule'&&multi(e)&&eventOn(e,date)))list('lessons').filter(l=>+l.wd===wd).sort((a,b)=>a.start.localeCompare(b.start)).forEach(l=>{const q=fix.at(-1);if(q&&q.name===l.name&&q.e===tm(l.start))q.e=tm(l.end);else fix.push({s:tm(l.start),e:tm(l.end),name:l.name,k:'lesson',tr:0})});
   const les=[...fix],way=+P.way||0,l0=Math.min(...les.map(l=>l.s)),l1=Math.max(...les.map(l=>l.e));
   const hob=[];for(const h of list('hobbies')){const r=hobbyOff(h,date);if(r===null)continue;if(r)skip.push(h.name+' '+r);else hob.push(h)}
   hob.filter(h=>h.start).forEach(h=>fix.push({s:tm(h.start),e:tm(h.start)+h.mins,name:h.name,k:'hobby',tr:h.travel}));
-  const ev=list('events').filter(e=>eventOn(e,date)),all=ev.filter(allDay);
-  ev.filter(e=>!allDay(e)).forEach(e=>fix.push({s:tm(e.start),e:tm(e.end),name:e.name,k:'event',tr:e.travel,note:e.note}));
-  for(const a of fix)if(a.k!=='lesson'){const c=fix.filter(b=>b!==a&&a.s-a.tr<b.e+b.tr&&b.s-b.tr<a.e+a.tr).map(b=>b.name);if(a.k==='hobby')c.push(...all.map(e=>e.name));if(way&&les.length&&!c.length&&((a.s-a.tr<l1+way&&a.e+a.tr>l1)||(a.s-a.tr<l0&&a.e+a.tr>l0-way)))c.push('dem Schulweg');a.clash=c.join(', ')}
+  const ev=list('events').filter(e=>eventOn(e,date)),all=ev.filter(allDay).map(e=>({...e,block:e.cat!=='schule'||multi(e)})),blocked=all.some(e=>e.block);
+  ev.filter(e=>!allDay(e)).forEach(e=>fix.push({s:tm(e.start),e:tm(e.end),name:e.name,k:'event',cat:e.cat,tr:e.travel,note:e.note}));
+  for(const a of fix)if(a.k!=='lesson'){const c=fix.filter(b=>b!==a&&!(a.cat==='schule'&&b.k==='lesson')&&a.s-a.tr<b.e+b.tr&&b.s-b.tr<a.e+a.tr).map(b=>b.name);if(a.k==='hobby')c.push(...all.filter(e=>e.block).map(e=>e.name));if(way&&a.cat!=='schule'&&les.length&&!c.length&&((a.s-a.tr<l1+way&&a.e+a.tr>l1)||(a.s-a.tr<l0&&a.e+a.tr>l0-way)))c.push('dem Schulweg');a.clash=c.join(', ')}
   /* An Schultagen erst nach der letzten Stunde planen, nicht davor oder in Pausen */
   const gaps=[];let cur=Math.max(from,...les.map(i=>i.e+way+PAUSE));
-  if(!all.length){for(const b of fix.filter(i=>!isT||i.e+i.tr>now).sort((a,b)=>(a.s-a.tr)-(b.s-b.tr))){const e=Math.min(b.s-b.tr,to);if(e-cur>=10)gaps.push({s:cur,e});cur=Math.max(cur,b.e+b.tr+PAUSE)}
+  if(!blocked){for(const b of fix.filter(i=>!isT||i.e+i.tr>now).sort((a,b)=>(a.s-a.tr)-(b.s-b.tr))){const e=Math.min(b.s-b.tr,to);if(e-cur>=10)gaps.push({s:cur,e});cur=Math.max(cur,b.e+b.tr+PAUSE)}
     if(to-cur>=10)gaps.push({s:cur,e:to})}
   const out=[...fix];
   const place=(x,late)=>{const tr=x.travel||0,len=x.mins+2*tr;for(const g of late?[...gaps].reverse():gaps)if(g.e-g.s>=len){let s;if(late){s=g.e-len;g.e=s-PAUSE}else{s=g.s;g.s+=len+PAUSE}
@@ -187,7 +201,7 @@ function plan(date,now){
   rows.forEach(r=>r.past=isT&&r.e<=now);rows.sort((a,b)=>a.s-b.s||a.e-b.e);
   const left=gaps.map(g=>g.e-g.s).filter(n=>n>=10),max=Math.max(0,...left);
   const tips=list('tasks').filter(t=>!t.done&&(!t.day||t.day>date)&&t.mins<=max).sort(order).slice(0,3);
-  return{rows,over,tips,skip,all,off:free,free:left.reduce((a,b)=>a+b,0)}
+  return{rows,over,tips,skip,all,blocked,off:free,free:left.reduce((a,b)=>a+b,0)}
 }
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 
@@ -204,13 +218,14 @@ const item=(k,x,sub)=>`<div class="row"><button class="t" data-a="edit" data-k="
 
 function render(){
   if(!ready)return;
+  if(view==='tabelle'&&TB&&$('tb'))return;if(view!=='tabelle')TB=null;
   const foc=document.activeElement?.id,n=today(),all=list('tasks'),P=prefs();let top='',h='';
   if(!FIX[view]&&!S.folders[view]&&!VIEWS.includes(view))view='ordner';
   const lst=VIEWS.includes(view)?null:FIX[view]||S.folders[view];
   $('add').hidden=!(lst||view==='ordner');$('prefs').hidden=view!=='plan';$('ferien').hidden=view!=='woche';$('backup').hidden=view!=='ordner';
   $('last').textContent=S.settings.backup?.on?'Letzte Sicherung: '+rel(S.settings.backup.on):'Bisher gibt es keine Sicherung.';
   $('quick').placeholder=lst?'Neue Aufgabe in „'+(FIX[view]?.[0]||lst.name)+'“':'Neue Aufgabe für heute';
-  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(lst?'ordner':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(lst?'ordner':view==='tabelle'?'woche':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view==='ordner'){
     top=`<div class="head"><h1>${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h1></div>`+juhu(n);
     const R=plan(n,nowMin()),nx=R.rows.find(r=>!r.past);
@@ -230,11 +245,11 @@ function render(){
     const strip=[...Array(14)].map((_,i)=>{const d=plus(n,i);return`<button data-a="pd" id="pd-${i}" data-d="${d}" aria-pressed="${d===date}">${i===0?'Heute':i===1?'Morgen':nice(d)}</button>`}).join('');
     top=`<div class="head"><h1>Tagesplan</h1></div><div class="strip" id="strip">${strip}</div>`+juhu(date);
     const C={lesson:'blau',hobby:'pink',task:'orange',event:'violett'},N={lesson:'Schule',hobby:'Hobby',task:'Aufgabe',event:'Termin'};
-    h=R.all.map(e=>`<div class="slot"><time>Tag</time><div class="box" ${pal('violett')}><span><b>${esc(e.name)}</b><small>Den ganzen Tag, darum plane ich keine Aufgaben ein.</small></span></div></div>`).join('')
-      +R.rows.map(i=>`<div class="slot ${i.k==='trip'?'trip':''} ${i.past?'past':''}"><time>${hm(i.s)}</time><div class="box" ${pal(C[i.k])}>${i.id&&isT?`<input type="checkbox" id="p-${esc(i.id)}" data-a="${i.k==='task'?'tick':'htick'}" data-id="${esc(i.id)}" aria-label="${esc(i.name)} erledigt">`:''}<span>${i.k==='trip'?`<small>${esc(i.name)}, ${dur(i.e-i.s)}</small>`:`<b>${esc(i.name)}</b><small>bis ${hm(i.e)}, ${N[i.k]}${i.due?', fällig '+rel(i.due):''}</small>${i.note?`<small>${esc(i.note)}</small>`:''}${i.clash?`<small class="warn">Überschneidet sich mit ${esc(i.clash)}</small>`:''}`}</span></div></div>`).join('');
+    h=R.all.map(e=>`<div class="slot"><time>Tag</time><div class="box" ${pal(CAT[e.cat][1])}><span><b>${esc(e.name)}</b><small>${e.cat==='schule'?'Schultermin':'Termin'}${e.block?', den ganzen Tag. Darum plane ich keine Aufgaben ein.':''}</small>${e.note?`<small>${esc(e.note)}</small>`:''}</span></div></div>`).join('')
+      +R.rows.map(i=>`<div class="slot ${i.k==='trip'?'trip':''} ${i.past?'past':''}"><time>${hm(i.s)}</time><div class="box" ${pal(i.k==='event'?CAT[i.cat][1]:C[i.k])}>${i.id&&isT?`<input type="checkbox" id="p-${esc(i.id)}" data-a="${i.k==='task'?'tick':'htick'}" data-id="${esc(i.id)}" aria-label="${esc(i.name)} erledigt">`:''}<span>${i.k==='trip'?`<small>${esc(i.name)}, ${dur(i.e-i.s)}</small>`:`<b>${esc(i.name)}</b><small>bis ${hm(i.e)}, ${i.cat==='schule'?'Schultermin':N[i.k]}${i.due?', fällig '+rel(i.due):''}</small>${i.note?`<small>${esc(i.note)}</small>`:''}${i.clash?`<small class="warn">Überschneidet sich mit ${esc(i.clash)}</small>`:''}`}</span></div></div>`).join('');
     const last=Math.max(0,...R.rows.map(r=>r.e));
     if(!h)h=`<p class="soft">Für ${when} steht nichts an. Leg Aufgaben auf diesen Tag, dann verteile ich sie auf deine freien Zeiten.</p>`;
-    else if(!R.all.length&&last<tm(P.to))h+=`<p class="soft">Ab ${hm(Math.max(last,isT?nowMin():0))} hast du frei.</p>`;
+    else if(!R.blocked&&last<tm(P.to))h+=`<p class="soft">Ab ${hm(Math.max(last,isT?nowMin():0))} hast du frei.</p>`;
     if(R.skip.length)h+=`<p class="soft">${R.skip.map(x=>esc(x).replace(/\.$/,'')).join('.<br>')}.</p>`;
     if(R.over.length){const mv=R.over.filter(t=>t.title&&(!t.due||t.due>date));
       h+=`<h2>Das passt nicht mehr hinein</h2>`+R.over.map(x=>x.title?`<div class="row"><button class="t" data-a="edit" data-k="tasks" data-id="${esc(x.id)}">${esc(x.title)}<small>${dur(x.mins)}, ${x.due&&x.due<=date?'<span class="warn">jetzt fällig, besser kürzen oder Platz schaffen</span>':x.due?'fällig '+rel(x.due)+', kann einen Tag warten':'kein Termin, kann warten'}</small></button><button data-a="day" data-id="${esc(x.id)}" data-d="${next}">Auf ${esc(rel(next))}</button></div>`:`<div class="row"><span class="t">${esc(x.name)}<small>Hobby, ${dur(x.mins+2*x.travel)}${x.travel?' mit Fahrt':''}: dafür ist diesmal kein freier Block übrig</small></span></div>`).join('')+(mv.length>1?`<p><button class="main" data-a="moveall" data-d="${next}" data-ids="${esc(mv.map(t=>t.id).join(' '))}">Alle ohne Zeitdruck verschieben (${mv.length})</button></p>`:'')}
@@ -242,24 +257,37 @@ function render(){
     for(const[i,k]of[['s-from','from'],['s-to','to']])if(foc!==i)$(i).value=P[k];
   }else if(view==='woche'){
     const L=list('lessons').sort((a,b)=>a.start.localeCompare(b.start)),lastD=Math.max(5,...L.map(l=>+l.wd));
-    top='<div class="head"><h1>Schule</h1><button class="main" data-a="new" data-k="lessons">Stunde eintragen</button></div>'+juhu(n);
-    h='<div class="week">'+WD.slice(1,lastD+1).map((w,i)=>`<section><h2>${w}</h2>${L.filter(l=>+l.wd===i+1).map(l=>`<button class="l" data-a="edit" data-k="lessons" data-id="${esc(l.id)}">${esc(l.name)}<small>${esc(l.start)} bis ${esc(l.end)}</small></button>`).join('')}<button class="text" data-a="new" data-k="lessons" data-wd="${i+1}">Hinzufügen</button></section>`).join('')+'</div>';
+    top=`<div class="head"><h1>Schule</h1><div class="acts"><button class="main" data-a="go" data-v="tabelle">Stundenplan ausfüllen</button><button data-a="load">Aus Datei laden</button></div></div>`+juhu(n);
+    h='<div class="week">'+WD.slice(1,lastD+1).map((w,i)=>`<section class="day ${wday(n)===i+1?'now':''}"><h2>${w}<button data-a="new" data-k="lessons" data-wd="${i+1}" aria-label="Stunde am ${w} eintragen">+</button></h2>${L.filter(l=>+l.wd===i+1).map(l=>`<button class="l" ${pal(farbe(l.name))} data-a="edit" data-k="lessons" data-id="${esc(l.id)}">${esc(l.name)}<small>${esc(l.start)} bis ${esc(l.end)}</small></button>`).join('')||'<small class="soft">&nbsp;Frei</small>'}</section>`).join('')+'</div>';
     if(foc!=='s-land')$('s-land').innerHTML='<option value="">Bitte auswählen</option>'+Object.entries(LAND).map(([k,l])=>`<option value="${k}" ${k===P.land?'selected':''}>${esc(l.n)}</option>`).join('');
     if(foc!=='s-way')$('s-way').innerHTML=opt([...new Set([...FAHRT,+P.way||0])].sort((a,b)=>a-b).map(m=>[m,m?dur(m)+' pro Weg':'Nicht einplanen']),+P.way||0);
     const nx=(LAND[P.land]?.s||[]).filter(b=>b[1]>=n).slice(0,4),end=LAND[P.land]?.s.at(-1)?.[1];
     $('frei').innerHTML=(nx.length?'<p class="soft">In den Ferien und an Feiertagen plane ich ohne Stundenplan.</p>':'')+nx.map(b=>`<div class="row"><span class="t">${esc(b[2])}<small>${b[0]===b[1]?nice(b[0]):nice(b[0])+' bis '+nice(b[1])}${b[0]>n?', noch '+days(diff(n,b[0])):', gerade jetzt'}</small></span></div>`).join('')
       +list('free').filter(f=>f.to>=n).sort((a,b)=>a.from.localeCompare(b.from)).map(f=>item('free',f,(f.from===f.to?nice(f.from):nice(f.from)+' bis '+nice(f.to))+', selbst eingetragen')).join('')
       +`<p><button data-a="new" data-k="free">Freien Tag eintragen</button></p>`+(end?`<p class="soft">Feriendaten: OpenHolidays (ODbL), bis ${dt(end).getFullYear()}. Bewegliche Ferientage deiner Schule trägst du selbst ein.</p>`:'');
+  }else if(view==='tabelle'){
+    if(!TB){const L=list('lessons'),key=l=>l.start+'|'+l.end,P0=L.length?[...new Set(L.map(key))].sort():['08:00|08:45','08:45|09:30','09:50|10:35','10:35|11:20','11:40|12:25','12:25|13:10'];
+      TB={day:1,p:P0.map(x=>x.split('|')),c:{}};for(let d=1;d<8;d++)TB.c[d]=P0.map(x=>L.find(l=>+l.wd===d&&key(l)===x)?.name||'')}
+    const sub=[...new Set(Object.values(TB.c).flat().filter(Boolean))].sort();
+    top=`<div class="head"><h1>Stundenplan ausfüllen</h1></div><p class="soft">Die Uhrzeiten gelten für alle Tage. Trag nur die Fächer ein und lass freie Stunden leer.</p>`;
+    h=`<div class="strip" id="tb">${WD.slice(1).map((w,i)=>`<button data-a="tbday" data-d="${i+1}" aria-pressed="${TB.day===i+1}">${w}</button>`).join('')}</div><datalist id="faecher">${sub.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`
+      +TB.p.map((x,i)=>`<div class="tb"><b>${i+1}</b><div><input type="time" id="tb-s${i}" value="${x[0]}" aria-label="${i+1}. Stunde Beginn"><input type="time" id="tb-e${i}" value="${x[1]}" aria-label="${i+1}. Stunde Ende"></div><input id="tb-f${i}" value="${esc(TB.c[TB.day][i])}" list="faecher" placeholder="Frei" maxlength="60" autocomplete="off" enterkeyhint="next" aria-label="Fach in der ${i+1}. Stunde am ${WD[TB.day]}"></div>`).join('')
+      +`<p><button data-a="tbadd">Noch eine Stunde</button></p><p id="tberr" class="warn" role="alert"></p><div class="acts"><button class="main" data-a="tbsave">Stundenplan speichern</button><button data-a="go" data-v="woche">Abbrechen</button></div>`;
   }else if(view==='termine'){
-    top='<div class="head"><h1>Termine</h1><button class="main" data-a="new" data-k="events">Termin eintragen</button></div>';
-    const E=list('events').sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start)),sub=e=>(e.to&&e.to>e.day?nice(e.day)+' bis '+nice(e.to):rel(e.day))+(allDay(e)?', ganztägig':`, ${esc(e.start)} bis ${esc(e.end)} Uhr`)+(e.travel&&!allDay(e)?', '+dur(e.travel)+' Fahrt':'')+(e.note?`<br>${esc(e.note)}`:'');
-    const fut=E.filter(e=>(e.to||e.day)>=n),old=E.filter(e=>(e.to||e.day)<n).reverse();
-    h=fut.map(e=>item('events',e,sub(e))).join('')||'<p class="soft">Trag hier alles ein, was nur einmal vorkommt: Familientreffen, Zahnarzt, Geburtstage. Im Tagesplan halte ich die Zeit frei.</p>';
-    if(old.length)h+=`<details><summary>Vorbei (${old.length})</summary>${old.slice(0,60).map(e=>item('events',e,sub(e))).join('')}</details>`;
+    const A=list('events').sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start)),live=e=>(e.to||e.day)>=n,E=A.filter(e=>evCat==='alle'||e.cat===evCat),num=c=>A.filter(e=>live(e)&&(c==='alle'||e.cat===c)).length;
+    top='<div class="head"><h1>Termine</h1><button class="main" data-a="new" data-k="events">Termin eintragen</button></div>'
+      +`<div class="seg">${[['alle','Alle'],...Object.entries(CAT).map(([k,c])=>[k,c[0]])].map(([k,t])=>`<button data-a="cat" id="cat-${k}" data-v="${k}" aria-pressed="${k===evCat}">${t} (${num(k)})</button>`).join('')}</div>`;
+    const card=e=>{const d=dt(e.day),w=diff(n,e.day),c=CAT[e.cat];return`<button class="ev" ${pal(c[1])} data-a="edit" data-k="events" data-id="${esc(e.id)}"><time datetime="${e.day}">${d.toLocaleDateString('de-DE',{weekday:'short'})}<b>${d.getDate()}</b>${d.toLocaleDateString('de-DE',{month:'short'})}</time><span><strong>${esc(e.name)}</strong><small>${multi(e)?'bis '+nice(e.to):allDay(e)?'Ganztägig':`${esc(e.start)} bis ${esc(e.end)} Uhr`}${e.travel&&!allDay(e)?', je '+dur(e.travel)+' Fahrt':''}${w>1?', in '+w+' Tagen':w<0&&live(e)?', läuft gerade':''}</small>${e.note?`<small>${esc(e.note)}</small>`:''}<span class="tag">${c[0]}</span></span></button>`};
+    const wk=e=>{const a=e.day<n?n:e.day,w=diff(monday(n),monday(a))/7;return a===n?'Heute':a===plus(n,1)?'Morgen':w===0?'Diese Woche':w===1?'Nächste Woche':dt(a).toLocaleDateString('de-DE',{month:'long',year:'numeric'})};
+    const G=[];for(const e of E.filter(live).sort((a,b)=>(a.day<n?n:a.day).localeCompare(b.day<n?n:b.day))){const g=wk(e);if(G.at(-1)?.[0]!==g)G.push([g,[]]);G.at(-1)[1].push(e)}
+    const old=E.filter(e=>!live(e)).reverse();
+    h=G.map(([g,l])=>`<h3>${g}</h3><div class="cards">${l.map(card).join('')}</div>`).join('')||`<p class="soft">${evCat==='schule'?'Trag hier Klassenarbeiten, Referate, Ausflüge oder die Klassenfahrt ein.':'Trag hier alles ein, was nur einmal vorkommt: Familientreffen, Zahnarzt, Geburtstage. Im Tagesplan halte ich die Zeit frei.'}</p>`;
+    if(old.length)h+=`<details><summary>Vorbei (${old.length})</summary><div class="cards">${old.slice(0,60).map(card).join('')}</div></details>`;
   }else{
     top='<div class="head"><h1>Hobbys</h1><button class="main" data-a="new" data-k="hobbies">Hobby eintragen</button></div>';
-    h=list('hobbies').map(x=>{let nx='';for(let i=0;i<120&&!nx;i++){const d=plus(n,i);if(hobbyOff(x,d)==='')nx=d}
-      return item('hobbies',x,`${x.days.map(d=>WD[d]).join(', ')}${x.every===2?', alle 2 Wochen':''}, ${x.start?'um '+esc(x.start)+' Uhr':'Uhrzeit flexibel'}, ${dur(x.mins)}${x.travel?' und je '+dur(x.travel)+' Fahrt':''}<br>${nx?'Nächstes Mal: '+rel(nx):'Pause bis auf Weiteres'}`)}).join('')||'<p class="soft">Trag ein, was du regelmäßig machst. Mit fester Uhrzeit, zum Beispiel beim Training, halte ich die Zeit samt Fahrt frei. Ohne Uhrzeit suche ich dir im Tagesplan einen passenden Platz.</p>';
+    h=list('hobbies').map(x=>{let nx='';for(let i=0;i<400&&!nx;i++){const d=plus(n,i);if(hobbyOff(x,d)==='')nx=d}
+      return{x,nx}}).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9')||a.x.start.localeCompare(b.x.start)).map(({x,nx})=>`<button class="hb" ${pal(PAL[x.color]?x.color:farbe(x.name))} data-a="edit" data-k="hobbies" data-id="${esc(x.id)}"><span class="h">${sym(x.sym||'herz')}<span><strong>${esc(x.name)}</strong><small>${x.start?esc(x.start)+' bis '+hm(tm(x.start)+x.mins)+' Uhr':'Flexibel, '+dur(x.mins)}${x.travel?', je '+dur(x.travel)+' Fahrt':''}</small></span></span><span class="dots">${WD.slice(1).map((w,i)=>`<i class="${x.days.includes(i+1)?'on':''}">${w.slice(0,2)}</i>`).join('')}</span><small><b>${nx?'Nächstes Mal: '+rel(nx):'Pause bis auf Weiteres'}</b>${x.every===2?', alle 2 Wochen':''}${x.hol==='aus'?', nicht in den Ferien':''}</small></button>`).join('');
+    h=h?'<div class="cards">'+h+'</div>':''||'<p class="soft">Trag ein, was du regelmäßig machst. Mit fester Uhrzeit, zum Beispiel beim Training, halte ich die Zeit samt Fahrt frei. Ohne Uhrzeit suche ich dir im Tagesplan einen passenden Platz.</p>';
   }
   const sx=$('strip')?.scrollLeft;$('top').innerHTML=top;$('view').innerHTML=h;if(sx&&$('strip'))$('strip').scrollLeft=sx;if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
 }
@@ -269,18 +297,19 @@ const MIN=[10,15,20,30,45,60,90,120,180],FAHRT=[0,5,10,15,20,25,30,45,60,90],opt
 const NAMES={tasks:'Aufgabe',folders:'Ordner',lessons:'Stunde',hobbies:'Hobby',events:'Termin',free:'Freie Zeit'};
 const inp=(l,n,v,t='text',x='')=>`<label>${l}<input type="${t}" id="f-${n}" name="${n}" value="${esc(v)}" ${x}></label>`,sel=(l,n,o,v)=>`<label>${l}<select id="f-${n}" name="${n}">${opt(o,v)}</select></label>`,two=(a,b)=>`<div class="two">${a}${b}</div>`;
 const mins=v=>[...new Set([...MIN,+v||30])].sort((a,b)=>a-b).map(m=>[m,dur(m)]),fahrt=v=>sel('Fahrzeit pro Weg','travel',[...new Set([...FAHRT,+v||0])].sort((a,b)=>a-b).map(m=>[m,m?dur(m):'Keine']),+v||0);
+const farben=v=>sel('Farbe','color',Object.entries(PAL).map(([c,p])=>[c,p[2]]),v),bild=(v,std)=>`<fieldset><legend>Bild</legend><div class="syms">${Object.entries(SYM).map(([k,d])=>`<label><input type="radio" id="f-s-${k}" name="sym" value="${k}" aria-label="${d[0]}" ${k===(SYM[v]?v:std)?'checked':''}>${sym(k,'i')}</label>`).join('')}</div></fieldset>`;
 const area=v=>`<label>Notiz<textarea id="f-note" name="note" rows="2" maxlength="1000">${esc(v)}</textarea></label>`;
 function open(k,id,v){
   form={k,id};let h='';
   if(k==='tasks')h=inp('Aufgabe','title',v.title,'text','maxlength="200"')+two(inp('Machen am (leer = später)','day',v.day,'date'),sel('Dauer','mins',mins(v.mins),v.mins))+inp('Fällig bis (falls es einen Termin gibt)','due',v.due,'date')+sel('Eigener Ordner','folder',[['','Keiner'],...list('folders').map(f=>[f.id,f.name])],v.folder)+`<label class="check"><input type="checkbox" id="f-prio" name="prio" ${v.prio?'checked':''}>Wichtig, zuerst einplanen</label>`+area(v.note);
-  if(k==='folders')h=inp('Name','name',v.name,'text','maxlength="40"')+sel('Farbe','color',Object.entries(PAL).map(([c,p])=>[c,p[2]]),v.color)+`<fieldset><legend>Bild</legend><div class="syms">${Object.entries(SYM).map(([s,d])=>`<label><input type="radio" id="f-s-${s}" name="sym" value="${s}" aria-label="${d[0]}" ${s===(SYM[v.sym]?v.sym:'stern')?'checked':''}>${sym(s,'i')}</label>`).join('')}</div></fieldset>`;
+  if(k==='folders')h=inp('Name','name',v.name,'text','maxlength="40"')+sel('Farbe','color',Object.entries(PAL).map(([c,p])=>[c,p[2]]),v.color)+bild(v.sym,'stern');
   if(k==='lessons')h=inp('Fach','name',v.name,'text','maxlength="60"')+sel('Tag','wd',WD.slice(1).map((w,i)=>[i+1,w]),v.wd)+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'));
   if(k==='hobbies')h=inp('Hobby','name',v.name,'text','maxlength="60"')+`<fieldset><legend>An welchen Tagen?</legend><div class="days">${WD.slice(1).map((w,i)=>`<label class="check"><input type="checkbox" id="f-d${i+1}" name="days" value="${i+1}" ${(v.days||[]).includes(i+1)?'checked':''}>${w.slice(0,2)}</label>`).join('')}</div></fieldset>`
     +sel('Wie oft?','every',[[1,'Jede Woche'],[2,'Alle 2 Wochen']],v.every||1)+`<div id="anchorBox">${inp('Wann ist das nächste Mal?','anchor',v.anchor,'date')}</div>`
     +inp('Feste Uhrzeit (leer = flexibel)','start',v.start,'time')+two(sel('Dauer','mins',mins(v.mins),v.mins),fahrt(v.travel))
     +sel('In den Schulferien','hol',[['statt','Findet statt'],['aus','Fällt aus']],v.hol||'statt')
-    +`<fieldset><legend>Pause, zum Beispiel 2 Wochen</legend>${two(inp('Von','pfrom',v.pfrom,'date'),inp('Bis einschließlich','pto',v.pto,'date'))}</fieldset>`;
-  if(k==='events')h=inp('Was ist los?','name',v.name,'text','maxlength="80"')+two(inp('Tag','day',v.day,'date'),inp('Bis Tag (falls mehrere)','to',v.to,'date'))+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'))+'<p class="soft">Ohne Uhrzeit oder über mehrere Tage gilt der Termin ganztägig.</p>'+fahrt(v.travel)+area(v.note);
+    +`<fieldset><legend>Pause, zum Beispiel 2 Wochen</legend>${two(inp('Von','pfrom',v.pfrom,'date'),inp('Bis einschließlich','pto',v.pto,'date'))}</fieldset>`+farben(PAL[v.color]?v.color:farbe(v.name||''))+bild(v.sym,'herz');
+  if(k==='events')h=inp('Was ist los?','name',v.name,'text','maxlength="80"')+sel('Bereich','cat',Object.entries(CAT).map(([c,x])=>[c,x[0]]),v.cat)+two(inp('Tag','day',v.day,'date'),inp('Bis Tag (falls mehrere)','to',v.to,'date'))+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'))+'<p class="soft">Ohne Uhrzeit oder über mehrere Tage gilt der Termin ganztägig. Ein einzelner Schultag, zum Beispiel mit einer Klassenarbeit, bleibt trotzdem planbar.</p>'+fahrt(v.travel)+area(v.note);
   if(k==='free')h=inp('Name','name',v.name,'text','maxlength="60"')+two(inp('Von','from',v.from,'date'),inp('Bis einschließlich','to',v.to,'date'))+'<p class="soft">In dieser Zeit plane ich ohne Stundenplan.</p>';
   $('dt').textContent=NAMES[k]+(id?' bearbeiten':' eintragen');
   $('form').innerHTML=h+`<p id="err" class="warn" role="alert" hidden></p><div class="acts"><button class="main">Speichern</button><button type="button" data-a="close">Abbrechen</button>${id?'<button type="button" class="del" data-a="del">Löschen</button>':''}</div>`;
@@ -303,8 +332,13 @@ $('add').onsubmit=e=>{e.preventDefault();const t=$('quick').value.trim();if(!t)r
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,id,d,v}=b.dataset,t=S.tasks[id];
   if(a==='go')location.hash=v;
+  if(a==='cat'){evCat=v;render()}
+  if(a==='load')$('file').click();
+  if(a==='tbday'){tbRead();TB.day=+d;tbDraw()}
+  if(a==='tbadd'){tbRead();const q=TB.p.at(-1),st=q?tm(q[1]):480;TB.p.push([hm(st),hm(st+45)]);for(const k in TB.c)TB.c[k].push('');tbDraw()}
+  if(a==='tbsave')tbSave();
   if(a==='pd'){planDate=d;render()}
-  if(a==='new')open(k,null,{lessons:{wd:b.dataset.wd||1,start:'08:00',end:'08:45'},hobbies:{mins:60,days:[],travel:0},events:{day:today()},free:{from:today()},folders:{color:'petrol',sym:'stern'}}[k]);
+  if(a==='new')open(k,null,{lessons:{wd:b.dataset.wd||1,start:'08:00',end:'08:45'},hobbies:{mins:60,days:[],travel:0},events:{day:today(),cat:evCat==='schule'?'schule':'allgemein'},free:{from:today()},folders:{color:'petrol',sym:'stern'}}[k]);
   if(a==='edit'&&S[k][id])open(k,id,S[k][id]);
   if(a==='backup')saveBackup();if(a==='snooze')put('settings','backup',{...S.settings.backup,snooze:plus(today(),1)});
   if(a==='close')$('dlg').close();
@@ -316,6 +350,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     const inside=k==='folders'?list('tasks').filter(t=>t.folder===id):[];inside.forEach(({id:i,...o})=>put('tasks',i,{...o,folder:''}));
     put(k,id,null);say(NAMES[k]+' gelöscht.'+(inside.length?' Die Aufgaben bleiben erhalten.':''),()=>{put(k,id,o);inside.forEach(({id:i,...o})=>put('tasks',i,o))})}
 });
+/* Stundenplan als Tabelle */
+function tbRead(){TB.p=TB.p.map((x,i)=>[$('tb-s'+i).value,$('tb-e'+i).value]);TB.c[TB.day]=TB.p.map((x,i)=>$('tb-f'+i).value.trim())}
+function tbDraw(){const x=$('tb')?.scrollLeft||0;$('tb')?.removeAttribute('id');render();$('tb').scrollLeft=x}
+function setLessons(L,msg){const old=S.lessons;S.lessons=Object.fromEntries(L.map(l=>['x'+uid(),l]));put('settings','main',prefs());say(msg,()=>{S.lessons=old;put('settings','main',prefs())})}
+function tbSave(){tbRead();const L=[];let bad=0;for(const d in TB.c)TB.c[d].forEach((name,i)=>{const[start,end]=TB.p[i];if(!name)return;if(!start||!end||end<=start)bad=bad||i+1;L.push({wd:+d,name,start,end,at:Date.now()})});
+  if(bad){$('tberr').textContent='In der '+bad+'. Stunde muss das Ende nach dem Beginn liegen.';return}
+  TB=null;view='woche';setLessons(L,'Stundenplan gespeichert: '+L.length+' Stunden.');location.hash='woche'}
+$('view').addEventListener('keydown',e=>{const m=/^tb-f(\d+)$/.exec(e.target.id);if(m&&e.key==='Enter'){e.preventDefault();($('tb-f'+(+m[1]+1))||e.target).focus()}});
 $('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
 for(const[i,k]of[['s-from','from'],['s-to','to']])$(i).onchange=()=>{const P={...prefs(),[k]:$(i).value};if(!P.from||!P.to||P.to<=P.from){say('„Spätestens bis“ muss nach „Frühestens ab“ liegen.');return}put('settings','main',P)};
 $('s-land').onchange=()=>put('settings','main',{...prefs(),land:$('s-land').value});
@@ -333,18 +375,20 @@ async function saveBackup(){const name='tagesplaner-'+today()+'.json',data=JSON.
 $('save').onclick=saveBackup;
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch{}
-  if(o?.app!==KEY){say('Das ist keine Sicherung aus dieser App.');return}
+  if(o?.app==='tagesplaner-stundenplan'&&Array.isArray(o.lessons)){const L=o.lessons.map(l=>({wd:+l.wd,name:String(l.name||'').trim().slice(0,60),start:T(l.start),end:T(l.end),at:Date.now()})).filter(l=>l.wd>=1&&l.wd<=7&&l.name&&l.start&&l.end>l.start);
+    if(!L.length){say('In der Datei steht kein Stundenplan.');return}TB=null;view='woche';setLessons(L,'Stundenplan geladen: '+L.length+' Stunden.');location.hash='woche';return}
+  if(o?.app!==KEY){say('Diese Datei kenne ich nicht.');return}
   const old=JSON.stringify(S);Object.assign(S,clean(o));store();render();say('Sicherung geladen, der bisherige Stand wurde ersetzt.',()=>{Object.assign(S,JSON.parse(old));store();render()})};
 addEventListener('storage',e=>{if(e.key===KEY){pull();render()}});
 
 function start(saved){
-  view=location.hash.slice(1)||'ordner';pull();ready=true;render();
+  view=location.hash.slice(1)||'ordner';pull();TB=saved?.tb||null;ready=true;render();
   if(saved?.q)$('quick').value=saved.q;if(saved?.form)open(saved.form.k,saved.form.id,saved.form.v);
   navigator.storage?.persist?.().catch(()=>{});
 }
 /* Kein Zoomen mit zwei Fingern; iOS beachtet die Viewport-Angabe nicht überall */
 for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('quick').value,form:form&&{...form,v:read()}}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tb:TB&&$('tb-s0')?(tbRead(),TB):null,q:$('quick').value,form:form&&{...form,v:read()}}));
 if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hot?.ready?hot.ready(start):start(hot?.data);
 }
