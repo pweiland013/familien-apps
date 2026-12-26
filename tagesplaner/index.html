@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Mein Tagesplaner</title>
+<meta name="claude:search" content="Persönliche To-do-App in warmen Pastellfarben mit gezeichneten Ordnern für Heute, Morgen, Später und eigene Themen. Man trägt Stundenplan, Hobbys mit Fahrzeit und Termine ein, kennt die Schulferien und bekommt einen Tagesplan mit Uhrzeiten. Auch: Aufgabenliste, Wochenplaner, Hausaufgabenheft.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planer">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff4ec">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2a1f2b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff4ec,#2a1f2b);--card:light-dark(#fffdfb,#3a2d3b);--ink:light-dark(#47303f,#fbeef0);--soft:light-dark(#7a5f6e,#d0b6c4);--line:light-dark(#efd9cf,#564457);--fill:light-dark(#fde5da,#4a3a4b);--acc:#b23f66;--warn:light-dark(#a8322f,#ffaaa0);--dark:#47303f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+main{max-width:960px;margin:auto;padding:22px 16px 150px}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.08;margin:0;font-weight:900;overflow-wrap:anywhere}h2{font-size:21px;line-height:1.2;margin:32px 0 10px;font-weight:800}
+p{margin:6px 0;max-width:64ch}.soft{color:var(--soft)}.warn{color:var(--warn);font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:16px;background:var(--fill);padding:8px 14px;font-weight:700;cursor:pointer}
+button.main{background:var(--acc);color:#fff}button.text{background:none;padding-inline:6px;color:var(--soft)}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
+:focus-visible{outline:3px solid #8a63d2;outline-offset:2px}
+input[type=checkbox]{width:25px;height:25px;accent-color:var(--acc);margin:0;flex:none}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px #47303f1f;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 6px}
+nav a{min-height:52px;display:grid;place-items:center;align-content:center;text-decoration:none;color:var(--soft);font-weight:700;font-size:13px;line-height:1.25;border-radius:16px}
+nav a[aria-current]{background:#ffcbdc;color:var(--dark)}
+@media(min-width:760px){nav{position:static;max-width:928px;margin:16px auto 0;border-radius:22px;box-shadow:none}main{padding-bottom:90px}}
+#note{background:#ffe29a;color:var(--dark);padding:10px 16px;text-align:center;font-weight:700}
+</style>
+<div id="note" role="status" hidden></div>
+<nav aria-label="Bereiche">
+<a href="#ordner"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ordner</a>
+<a href="#plan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tagesplan</a>
+<a href="#termine"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Termine</a>
+<a href="#hobbys"><svg class="i" viewBox="0 0 24 24"><path d="M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20z"/></svg>Hobbys</a>
+<a href="#woche"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/></svg>Schule</a></nav>
+<style>
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
+.folder{position:relative;display:block;height:164px;color:var(--dark);text-decoration:none;filter:drop-shadow(0 5px 8px #47303f26);transition:transform .15s}.folder:active{transform:scale(.97)}
+.folder>i{position:absolute;inset:14px 0 0;background:var(--b);border-radius:6px 18px 20px 20px}.folder>i::before{content:"";position:absolute;left:0;top:-14px;width:44%;height:22px;background:var(--b);border-radius:14px 16px 0 0}
+.sheet{position:absolute;left:12px;right:12px;top:24px;height:60px;padding:5px 12px;background:#fffdfb;border-radius:10px;transform:rotate(-1.6deg);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.front{position:absolute;inset:54px 0 0;padding:12px 14px;background:linear-gradient(170deg,#ffffff59,#fff0 55%),var(--c);border-radius:16px 16px 20px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.front b{font-size:20px;line-height:1.1;font-weight:900;padding-right:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.front strong{font-size:36px;line-height:.95;font-weight:900}.front small{font-size:14px;font-weight:700}
+.front svg{position:absolute;right:12px;top:10px;width:32px;height:32px;stroke:var(--dark);stroke-width:1.7;fill:#ffffffa6}
+.big{grid-column:span 2;height:196px}.big strong{font-size:58px}.big b{font-size:26px}.big .front svg{width:54px;height:54px;stroke-width:1.3}
+.new{height:150px;margin-top:14px;background:none;border:2.5px dashed var(--line);color:var(--soft);border-radius:20px}
+.next{display:flex;gap:12px;align-items:center;margin:0 0 18px;padding:12px 16px;border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700}.next small{display:block;color:var(--soft);font-weight:600;font-size:14px}.next svg{flex:none;color:var(--acc)}
+.juhu{position:relative;overflow:hidden;margin:0 0 18px;padding:18px 128px 18px 18px;border-radius:24px;background:linear-gradient(120deg,#ffe29a,#ffc2b0);color:var(--dark);min-height:112px}.juhu b{display:block;font-size:27px;line-height:1.1;font-weight:900}.juhu svg{position:absolute;right:0;bottom:0;height:112px;width:128px}
+#add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:18px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 10px;margin-bottom:8px;border-radius:18px;background:var(--card)}
+.row label{display:grid;place-items:center;width:34px;height:44px;flex:none;cursor:pointer}
+.row .t{flex:1;background:none;padding:4px 2px;text-align:left;font-weight:700;overflow-wrap:anywhere;line-height:1.3}.row small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.done .t{text-decoration:line-through;color:var(--soft)}.row>button:not(.t){flex:none;font-size:15px;padding:6px 11px}
+details{margin-top:24px}summary{min-height:44px;cursor:pointer;font-weight:700;color:var(--soft)}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;margin-bottom:7px}.slot time{padding-top:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.box{border-radius:18px;padding:10px 14px;background:var(--c);color:var(--dark);display:flex;gap:12px;align-items:center;min-height:52px}.box b{display:block;line-height:1.3;overflow-wrap:anywhere;font-weight:800}.box small{display:block;font-size:14px;font-weight:600;line-height:1.35}.box .warn{color:#8f2320}
+.trip .box{background:none;border:2px dashed var(--line);color:var(--soft);min-height:42px;padding:6px 12px}.trip time{padding-top:9px}.past{opacity:.5}
+.strip{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:3px 16px;scrollbar-width:none}.strip button{flex:none;background:var(--card)}.strip [aria-pressed=true]{background:#ffcbdc;color:var(--dark)}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:18px 12px}.week h2{margin:0 0 8px;font-size:18px}
+.week .l{display:block;width:100%;text-align:left;margin-bottom:6px;background:#b9dcf5;color:var(--dark);overflow-wrap:anywhere}.week small{display:block;font-weight:600;font-size:14px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.set label,dialog label{font-weight:700;font-size:15px}
+</style>
+<main>
+<div id="top"></div>
+<form id="add" hidden><input id="quick" aria-label="Neue Aufgabe" placeholder="Neue Aufgabe" maxlength="200" autocomplete="off"><button class="main">Hinzufügen</button></form>
+<div id="view"></div>
+<section id="ferien" hidden><h2>Ferien und freie Tage</h2><div class="set"><label>In welchem Bundesland gehst du zur Schule?<select id="s-land"></select></label></div><div id="frei"></div></section>
+<section id="prefs" hidden><h2>Wann darf ich planen?</h2><div class="set">
+<label>Frühestens ab<input type="time" id="s-from"></label><label>Spätestens bis<input type="time" id="s-to"></label></div></section>
+<details id="backup" hidden><summary>Daten sichern oder umziehen</summary><p class="soft">Alles liegt nur auf diesem Gerät. Speichere ab und zu eine Sicherung, dann ist bei einem neuen Handy nichts weg.</p><p id="last" class="soft"></p><div class="acts"><button id="save" class="main">Sicherung speichern</button><button id="load">Sicherung laden</button><input type="file" id="file" accept=".json,application/json" aria-label="Sicherungsdatei" hidden></div></details>
+</main>
+<style>
+dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:0;border-radius:26px;background:var(--bg);color:var(--ink);padding:20px}dialog::backdrop{background:#2a1f2b99}
+dialog h2{margin:0 0 14px}dialog form{display:grid;gap:14px}dialog .check{display:flex;gap:10px;align-items:center;min-height:44px}dialog p{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;font-size:15px;padding:0}.days{display:flex;flex-wrap:wrap;gap:2px 14px}
+.syms{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.syms label{position:relative;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--card);cursor:pointer}.syms input{position:absolute;opacity:0;inset:0;width:100%;height:100%;min-height:0!important}.syms label:has(:checked){background:#ffcbdc;color:var(--dark)}.syms label:has(:focus-visible){outline:3px solid #8a63d2}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .del{margin-left:auto;color:var(--warn)}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:84px;z-index:9;width:max-content;max-width:calc(100vw - 32px);background:#47303f;color:#fff;border-radius:18px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;min-height:52px}#toast button{background:none;color:inherit;text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><form id="form" novalidate></form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+<script src="ferien.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COLS=['tasks','folders','lessons','hobbies','events','free','settings'],S={};COLS.forEach(c=>S[c]={});
+const LAND=window.FERIEN||{},WD=['','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+/* Farben: Vorderseite, Rückseite, Name (Schlüssel bleiben, damit alte Daten passen) */
+const PAL={rot:['#ffb9a8','#ef9a87','Koralle'],gelb:['#ffe29a','#f0c662','Butter'],violett:['#d6c8f5','#b5a2e4','Flieder'],blau:['#b9dcf5','#90c0e3','Himmel'],petrol:['#bfe5cd','#94cba9','Minze'],pink:['#ffcbdc','#f2a3be','Rosa'],orange:['#ffd3a8','#f3b277','Aprikose']};
+const pal=k=>{const p=PAL[k]||PAL.blau;return`style="--c:${p[0]};--b:${p[1]}"`};
+const SYM={stern:['Stern','M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200-5.600-3.100L6.400 20l1.200-6.200L3 9.500l6.300-.8z'],
+sonne:['Sonne','M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19'],
+mond:['Mond','M20 14.500A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10.500zM17 4v3M15.500 5.500h3'],
+wolke:['Wolke','M7 18.500a4.500 4.500 0 0 1-.4-9A6 6 0 0 1 18 10.500a4 4 0 0 1-.5 8z'],
+herz:['Herz','M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20z'],
+buch:['Buch','M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500'],
+blume:['Blume','M12 9.500c-4-7 4-7 0 0 7-4 7 4 0 0M12 9.500c-7 4-7-4 0 0-4 7 4 7 0 0V21M12 18c2-3 4-3 6-3-1 3-3 4-6 4'],
+note:['Musik','M9 17.500V5l10-2v12.500M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z'],
+ball:['Ball','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 8V3.500M15.800 10.800l4.700-1.500M14.300 15.200l2.900 4M9.700 15.200l-2.900 4M8.200 10.800L3.500 9.300'],
+pfote:['Pfote','M12 12c3 0 5.500 3 5.500 5.500 0 3-3 2.500-5.500 2.500s-5.500.5-5.500-2.500C6.500 15 9 12 12 12zM5 9.500v1.500M9.500 5v2M14.500 5v2M19 9.500v1.500'],
+haus:['Haus','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z']};
+const sym=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${(SYM[k]||SYM.stern)[1]}"/></svg>`;
+const FIX={heute:['Heute','rot','sonne'],morgen:['Morgen','gelb','mond'],spaeter:['Später','violett','wolke']},VIEWS=['ordner','plan','termine','hobbys','woche'];
+let ready=false,view='ordner',planDate='',form=null,undo=null,toastT;
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},plus=(s,n)=>{const d=dt(s);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+const today=()=>iso(new Date()),diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const wday=s=>dt(s).getDay()||7,nice=s=>dt(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+const rel=s=>s===today()?'heute':s===plus(today(),1)?'morgen':s===plus(today(),-1)?'gestern':nice(s);
+const tm=s=>{const[h,m]=String(s||'0:0').split(':').map(Number);return h*60+m},hm=n=>{n=Math.min(1439,Math.max(0,n));return p2(Math.floor(n/60))+':'+p2(n%60)};
+const dur=n=>n<60?n+' Min.':Math.floor(n/60)+' Std.'+(n%60?' '+n%60+' Min.':''),days=n=>n===1?'1 Tag':n+' Tage';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const list=c=>Object.entries(S[c]).map(([id,d])=>({...d,id}));
+const prefs=()=>({from:'07:00',to:'21:00',land:'',...S.settings.main});
+
+/* Speichern: alles bleibt in diesem Browser */
+const KEY='tagesplaner-v1',D=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',T=v=>/^\d\d:\d\d$/.test(v)?v:'';
+const clean=o=>{const R={};for(const c of COLS){R[c]={};for(const[i,d]of Object.entries(o?.[c]||{}))if(/^[\w-]{1,60}$/.test(i)&&d&&typeof d==='object')R[c][i]={...d}}
+  for(const t of Object.values(R.tasks)){t.title=String(t.title||'Aufgabe');t.mins=+t.mins||30;t.day=D(t.day);t.due=D(t.due);t.doneOn=D(t.doneOn)}
+  for(const h of Object.values(R.hobbies)){h.mins=+h.mins||60;h.travel=+h.travel||0;h.every=+h.every===2?2:1;h.days=Array.isArray(h.days)?h.days.map(Number):[];h.start=T(h.start);for(const k of['anchor','pfrom','pto','doneOn'])h[k]=D(h[k])}
+  for(const l of Object.values(R.lessons)){l.start=T(l.start)||'08:00';l.end=T(l.end)||'08:45'}
+  for(const[i,e]of Object.entries(R.events)){e.day=D(e.day);e.to=D(e.to);e.start=T(e.start);e.end=T(e.end);e.travel=+e.travel||0;if(!e.day)delete R.events[i]}
+  for(const[i,f]of Object.entries(R.free)){f.from=D(f.from);f.to=D(f.to)||f.from;if(!f.from)delete R.free[i]}
+  const m=R.settings.main;if(m){if(D(m.off)>=today())R.free.xalt={name:'Schulfrei',from:today(),to:m.off};delete m.off}
+  return R};
+function pull(){let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{note('Speichern ist hier nicht möglich. Änderungen gehen beim Schließen verloren.')}Object.assign(S,clean(o))}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{note('Das konnte nicht gespeichert werden. Bitte speichere eine Sicherung.')}}
+function put(c,id,data){if(data)S[c][id]=data;else delete S[c][id];store();render()}
+function change(c,id,data,msg){const old=S[c][id];put(c,id,data);if(msg)say(msg,()=>put(c,id,old||null))}
+function say(t,u){undo=u||null;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+const note=t=>{$('note').textContent=t;$('note').hidden=!t};
+
+/* Ferien, Feiertage, Hobby-Rhythmus */
+const breaks=()=>[...list('free').map(f=>[f.from,f.to,f.name]),...(LAND[prefs().land]?.s||[])];
+function off(d){const f=breaks().filter(b=>b[0]<=d&&d<=b[1]).sort((a,b)=>b[1].localeCompare(a[1]))[0];
+  if(f)return{name:f[2],to:f[1],kind:'ferien'};const h=LAND[prefs().land]?.f[d];return h?{name:h,to:d,kind:'feiertag'}:null}
+const monday=d=>plus(d,1-wday(d));
+/* '' = findet statt, sonst der Grund; null = an dem Tag gar nicht vorgesehen */
+function hobbyOff(h,d){if(!h.days.includes(wday(d)))return null;if(h.every===2&&h.anchor&&Math.abs(diff(monday(h.anchor),monday(d))/7)%2)return null;
+  if((h.pfrom||h.pto)&&(!h.pfrom||d>=h.pfrom)&&(!h.pto||d<=h.pto))return'macht Pause'+(h.pto?' bis '+nice(h.pto):'');
+  if(h.hol==='aus'&&off(d)?.kind==='ferien')return'fällt in den Ferien aus';return''}
+const eventOn=(e,d)=>e.day<=d&&d<=(e.to||e.day),allDay=e=>!e.start||(e.to&&e.to>e.day);
+
+const order=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(b.prio?1:0)-(a.prio?1:0)||(a.at||0)-(b.at||0);
+function inList(v,t){const n=today(),m=plus(n,1);
+  if(t.done&&v==='heute')return t.doneOn===n;
+  if(v==='heute')return!!t.day&&t.day<=n;if(v==='morgen')return t.day===m;if(v==='spaeter')return!t.day||t.day>m;return t.folder===v}
+const urgent=t=>!t.done&&t.due&&t.due<=plus(today(),1)&&(!t.day||t.day>t.due);
+
+/* Tagesplan: feste Zeiten mit Fahrt, dann Dringendes, Hobbys möglichst spät, dann der Rest */
+function plan(date,now){
+  const P=prefs(),isT=date===today(),wd=wday(date),to=tm(P.to),from=Math.max(tm(P.from),isT?Math.ceil(now/5)*5:0),fix=[],over=[],skip=[],PAUSE=10,free=off(date);
+  if(!free)list('lessons').filter(l=>+l.wd===wd).forEach(l=>fix.push({s:tm(l.start),e:tm(l.end),name:l.name,k:'lesson',tr:0}));
+  const hob=[];for(const h of list('hobbies')){const r=hobbyOff(h,date);if(r===null)continue;if(r)skip.push(h.name+' '+r);else hob.push(h)}
+  hob.filter(h=>h.start).forEach(h=>fix.push({s:tm(h.start),e:tm(h.start)+h.mins,name:h.name,k:'hobby',tr:h.travel}));
+  const ev=list('events').filter(e=>eventOn(e,date)),all=ev.filter(allDay);
+  ev.filter(e=>!allDay(e)).forEach(e=>fix.push({s:tm(e.start),e:tm(e.end),name:e.name,k:'event',tr:e.travel,note:e.note}));
+  for(const a of fix)if(a.k!=='lesson'){const c=fix.filter(b=>b!==a&&a.s-a.tr<b.e+b.tr&&b.s-b.tr<a.e+a.tr).map(b=>b.name);if(a.k==='hobby')c.push(...all.map(e=>e.name));a.clash=c.join(', ')}
+  /* An Schultagen erst nach der letzten Stunde planen, nicht davor oder in Pausen */
+  const gaps=[];let cur=Math.max(from,...fix.filter(i=>i.k==='lesson').map(i=>i.e+PAUSE));
+  if(!all.length){for(const b of fix.filter(i=>!isT||i.e+i.tr>now).sort((a,b)=>(a.s-a.tr)-(b.s-b.tr))){const e=Math.min(b.s-b.tr,to);if(e-cur>=10)gaps.push({s:cur,e});cur=Math.max(cur,b.e+b.tr+PAUSE)}
+    if(to-cur>=10)gaps.push({s:cur,e:to})}
+  const out=[...fix];
+  const place=(x,late)=>{const tr=x.travel||0,len=x.mins+2*tr;for(const g of late?[...gaps].reverse():gaps)if(g.e-g.s>=len){let s;if(late){s=g.e-len;g.e=s-PAUSE}else{s=g.s;g.s+=len+PAUSE}
+    out.push({s:s+tr,e:s+tr+x.mins,tr,name:x.title||x.name,k:x.title?'task':'hobby',id:x.id,due:x.due});return}over.push(x)};
+  const ts=list('tasks').filter(t=>!t.done&&t.day&&(isT?t.day<=date:t.day===date)).sort(order),must=t=>t.prio||(t.due&&t.due<=plus(date,1));
+  ts.filter(must).forEach(t=>place(t));hob.filter(h=>!h.start&&h.doneOn!==date).forEach(h=>place(h,true));ts.filter(t=>!must(t)).forEach(t=>place(t));
+  const rows=[];for(const i of out){if(i.tr)rows.push({s:i.s-i.tr,e:i.s,name:'Fahrt zu '+i.name,k:'trip'},{s:i.e,e:i.e+i.tr,name:'Heimfahrt',k:'trip'});rows.push(i)}
+  rows.forEach(r=>r.past=isT&&r.e<=now);rows.sort((a,b)=>a.s-b.s||a.e-b.e);
+  const left=gaps.map(g=>g.e-g.s).filter(n=>n>=10),max=Math.max(0,...left);
+  const tips=list('tasks').filter(t=>!t.done&&(!t.day||t.day>date)&&t.mins<=max).sort(order).slice(0,3);
+  return{rows,over,tips,skip,all,off:free,free:left.reduce((a,b)=>a+b,0)}
+}
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+
+const ART='<svg viewBox="0 0 128 112" aria-hidden="true"><circle cx="84" cy="50" r="24" fill="#fff3c4"/><circle cx="84" cy="50" r="18" fill="#ffc94f"/><g stroke="#ffb03b" stroke-width="5" stroke-linecap="round"><path d="M84 12v7M57 23l5 5M111 23l-5 5M46 50h7M115 50h7"/></g><circle cx="78" cy="48" r="2.200" fill="#47303f"/><circle cx="91" cy="48" r="2.200" fill="#47303f"/><path d="M78 54q6.500 7 13 0" stroke="#47303f" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M0 92q18-14 36 0t36 0 36 0 36 0v20H0z" fill="#8fcbe6"/><path d="M0 102q18-10 36 0t36 0 36 0 36 0v10H0z" fill="#b9e3f2"/><g><rect x="22" y="22" width="9" height="5" rx="2" fill="#b5a2e4" transform="rotate(30 26 24)"/><circle cx="38" cy="52" r="3.500" fill="#f2a3be"/><rect x="12" y="62" width="9" height="5" rx="2" fill="#94cba9" transform="rotate(-25 16 64)"/><circle cx="40" cy="12" r="3" fill="#fffdfb"/></g></svg>';
+function juhu(d){const o=off(d);if(!o)return'';const n=diff(d,o.to),fer=/ferien/i.test(o.name),t=fer?'Ferien, juhu!':'Schulfrei, juhu!';
+  return`<div class="juhu"><b>${t}</b>${esc(o.name)}${n>0?' bis '+nice(o.to)+', danach geht es wieder los. Noch '+days(n+1)+' frei.':''}${ART}</div>`}
+
+function row(t,v){const f=S.folders[t.folder],m=[dur(t.mins)];
+  if(v!=='heute'&&v!=='morgen'&&t.day&&!t.done)m.push('geplant: '+rel(t.day<today()?today():t.day));
+  if(f&&t.folder!==v)m.push(esc(f.name));if(t.prio)m.push('wichtig');if(t.note)m.push('Notiz');
+  const due=t.due?`<span class="${!t.done&&t.due<=today()?'warn':''}">${t.due<today()&&!t.done?'überfällig seit':'fällig'} ${rel(t.due)}</span>`:'',isNow=t.day&&t.day<=today();
+  return`<div class="row ${t.done?'done':''}"><label><input type="checkbox" id="c-${esc(t.id)}" data-a="tick" data-id="${esc(t.id)}" ${t.done?'checked':''} aria-label="${esc(t.title)} erledigt"></label><button class="t" data-a="edit" data-k="tasks" data-id="${esc(t.id)}">${esc(t.title)}<small>${m.join(', ')}${due?', '+due:''}</small></button>${t.done?'':`<button data-a="day" data-id="${esc(t.id)}" data-d="${isNow?plus(today(),1):today()}">${isNow?'Auf morgen':'Heute'}</button>`}</div>`}
+const item=(k,x,sub)=>`<div class="row"><button class="t" data-a="edit" data-k="${k}" data-id="${esc(x.id)}">${esc(x.name)}<small>${sub}</small></button></div>`;
+
+function render(){
+  if(!ready)return;
+  const foc=document.activeElement?.id,n=today(),all=list('tasks'),P=prefs();let top='',h='';
+  if(!FIX[view]&&!S.folders[view]&&!VIEWS.includes(view))view='ordner';
+  const lst=VIEWS.includes(view)?null:FIX[view]||S.folders[view];
+  $('add').hidden=!(lst||view==='ordner');$('prefs').hidden=view!=='plan';$('ferien').hidden=view!=='woche';$('backup').hidden=view!=='ordner';
+  $('last').textContent=S.settings.backup?'Letzte Sicherung: '+rel(S.settings.backup.on):'Bisher gibt es keine Sicherung.';
+  $('quick').placeholder=lst?'Neue Aufgabe in „'+(FIX[view]?.[0]||lst.name)+'“':'Neue Aufgabe für heute';
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(lst?'ordner':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(view==='ordner'){
+    top=`<div class="head"><h1>${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h1></div>`+juhu(n);
+    const R=plan(n,nowMin()),nx=R.rows.find(r=>!r.past);
+    if(nx)top+=`<a class="next" href="#plan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><small>${nx.s<=nowMin()?'Gerade dran':'Als Nächstes um '+hm(nx.s)}</small>${esc(nx.name)}</span></a>`;
+    if(!P.land&&Object.keys(LAND).length)top+=`<a class="next" href="#woche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYM.sonne[1]}"/></svg><span>Wann hast du Ferien?<small>Wähl dein Bundesland aus, dann weiß ich Bescheid.</small></span></a>`;
+    const late=all.filter(urgent).length,dn=all.filter(t=>t.done&&t.doneOn===n).length;
+    const F=(id,name,c,s,x='',big='')=>{const o=all.filter(t=>!t.done&&inList(id,t)).sort(order);return`<a class="folder ${big}" href="#${esc(id)}" ${pal(c)}><i></i><span class="sheet">${esc(o[0]?.title||'')}</span><span class="front"><b>${esc(name)}</b>${sym(s)}<span><strong>${o.length}</strong> <small>${x||'offen'}</small></span></span></a>`};
+    h='<div class="folders">'+F('heute',...FIX.heute,'offen'+(dn?', '+dn+' erledigt':''),'big')+F('morgen',...FIX.morgen)+F('spaeter',...FIX.spaeter,late?late+' bald fällig':'')+list('folders').sort((a,b)=>(a.at||0)-(b.at||0)).map(f=>F(f.id,f.name,f.color,f.sym)).join('')+'<button class="new" data-a="new" data-k="folders">Neuer Ordner</button></div>';
+  }else if(lst){
+    const name=FIX[view]?.[0]||lst.name,mine=all.filter(t=>inList(view,t)),open=mine.filter(t=>!t.done).sort(order),done=mine.filter(t=>t.done).sort((a,b)=>(b.doneOn||'').localeCompare(a.doneOn||''));
+    top=`<div class="head"><h1>${esc(name)}</h1><div class="acts">${FIX[view]?'':`<button data-a="edit" data-k="folders" data-id="${esc(view)}">Bearbeiten</button>`}<button data-a="go" data-v="ordner">Alle Ordner</button></div></div>`;
+    h=(open.map(t=>row(t,view)).join('')||`<p class="soft">${done.length?'Alles erledigt, super!':'Hier ist noch nichts. Schreib oben deine erste Aufgabe hinein.'}</p>`)+(done.length?`<details ${view==='heute'?'open':''}><summary>Erledigt (${done.length})</summary>${done.slice(0,100).map(t=>row(t,view)).join('')}</details>`:'');
+  }else if(view==='plan'){
+    if(!planDate||planDate<n)planDate=n;
+    const date=planDate,isT=date===n,R=plan(date,nowMin()),next=plus(date,1),when=isT?'heute':date===plus(n,1)?'morgen':'diesen Tag';
+    const strip=[...Array(14)].map((_,i)=>{const d=plus(n,i);return`<button data-a="pd" id="pd-${i}" data-d="${d}" aria-pressed="${d===date}">${i===0?'Heute':i===1?'Morgen':nice(d)}</button>`}).join('');
+    top=`<div class="head"><h1>Tagesplan</h1></div><div class="strip" id="strip">${strip}</div>`+juhu(date);
+    const C={lesson:'blau',hobby:'pink',task:'orange',event:'violett'},N={lesson:'Schule',hobby:'Hobby',task:'Aufgabe',event:'Termin'};
+    h=R.all.map(e=>`<div class="slot"><time>Tag</time><div class="box" ${pal('violett')}><span><b>${esc(e.name)}</b><small>Den ganzen Tag, darum plane ich keine Aufgaben ein.</small></span></div></div>`).join('')
+      +R.rows.map(i=>`<div class="slot ${i.k==='trip'?'trip':''} ${i.past?'past':''}"><time>${hm(i.s)}</time><div class="box" ${pal(C[i.k])}>${i.id&&isT?`<input type="checkbox" id="p-${esc(i.id)}" data-a="${i.k==='task'?'tick':'htick'}" data-id="${esc(i.id)}" aria-label="${esc(i.name)} erledigt">`:''}<span>${i.k==='trip'?`<small>${esc(i.name)}, ${dur(i.e-i.s)}</small>`:`<b>${esc(i.name)}</b><small>bis ${hm(i.e)}, ${N[i.k]}${i.due?', fällig '+rel(i.due):''}</small>${i.note?`<small>${esc(i.note)}</small>`:''}${i.clash?`<small class="warn">Überschneidet sich mit ${esc(i.clash)}</small>`:''}`}</span></div></div>`).join('');
+    const last=Math.max(0,...R.rows.map(r=>r.e));
+    if(!h)h=`<p class="soft">Für ${when} steht nichts an. Leg Aufgaben auf diesen Tag, dann verteile ich sie auf deine freien Zeiten.</p>`;
+    else if(!R.all.length&&last<tm(P.to))h+=`<p class="soft">Ab ${hm(Math.max(last,isT?nowMin():0))} hast du frei.</p>`;
+    if(R.skip.length)h+=`<p class="soft">${R.skip.map(x=>esc(x).replace(/\.$/,'')).join('.<br>')}.</p>`;
+    if(R.over.length){const mv=R.over.filter(t=>t.title&&(!t.due||t.due>date));
+      h+=`<h2>Das passt nicht mehr hinein</h2>`+R.over.map(x=>x.title?`<div class="row"><button class="t" data-a="edit" data-k="tasks" data-id="${esc(x.id)}">${esc(x.title)}<small>${dur(x.mins)}, ${x.due&&x.due<=date?'<span class="warn">jetzt fällig, besser kürzen oder Platz schaffen</span>':x.due?'fällig '+rel(x.due)+', kann einen Tag warten':'kein Termin, kann warten'}</small></button><button data-a="day" data-id="${esc(x.id)}" data-d="${next}">Auf ${esc(rel(next))}</button></div>`:`<div class="row"><span class="t">${esc(x.name)}<small>Hobby, ${dur(x.mins+2*x.travel)}${x.travel?' mit Fahrt':''}: dafür ist diesmal kein freier Block übrig</small></span></div>`).join('')+(mv.length>1?`<p><button class="main" data-a="moveall" data-d="${next}" data-ids="${esc(mv.map(t=>t.id).join(' '))}">Alle ohne Zeitdruck verschieben (${mv.length})</button></p>`:'')}
+    if(R.tips.length)h+=`<h2>Dafür wäre noch Zeit</h2><p class="soft">Es sind noch ${dur(R.free)} frei.</p>`+R.tips.map(t=>`<div class="row"><button class="t" data-a="edit" data-k="tasks" data-id="${esc(t.id)}">${esc(t.title)}<small>${dur(t.mins)}${t.due?`, <span class="${urgent(t)?'warn':''}">fällig ${rel(t.due)}</span>`:''}</small></button><button data-a="day" data-id="${esc(t.id)}" data-d="${date}">${isT?'Heute machen':'Hier einplanen'}</button></div>`).join('');
+    for(const[i,k]of[['s-from','from'],['s-to','to']])if(foc!==i)$(i).value=P[k];
+  }else if(view==='woche'){
+    const L=list('lessons').sort((a,b)=>a.start.localeCompare(b.start)),lastD=Math.max(5,...L.map(l=>+l.wd));
+    top='<div class="head"><h1>Schule</h1><button class="main" data-a="new" data-k="lessons">Stunde eintragen</button></div>'+juhu(n);
+    h='<div class="week">'+WD.slice(1,lastD+1).map((w,i)=>`<section><h2>${w}</h2>${L.filter(l=>+l.wd===i+1).map(l=>`<button class="l" data-a="edit" data-k="lessons" data-id="${esc(l.id)}">${esc(l.name)}<small>${esc(l.start)} bis ${esc(l.end)}</small></button>`).join('')}<button class="text" data-a="new" data-k="lessons" data-wd="${i+1}">Hinzufügen</button></section>`).join('')+'</div>';
+    if(foc!=='s-land')$('s-land').innerHTML='<option value="">Bitte auswählen</option>'+Object.entries(LAND).map(([k,l])=>`<option value="${k}" ${k===P.land?'selected':''}>${esc(l.n)}</option>`).join('');
+    const nx=(LAND[P.land]?.s||[]).filter(b=>b[1]>=n).slice(0,4),end=LAND[P.land]?.s.at(-1)?.[1];
+    $('frei').innerHTML=(nx.length?'<p class="soft">In den Ferien und an Feiertagen plane ich ohne Stundenplan.</p>':'')+nx.map(b=>`<div class="row"><span class="t">${esc(b[2])}<small>${b[0]===b[1]?nice(b[0]):nice(b[0])+' bis '+nice(b[1])}${b[0]>n?', noch '+days(diff(n,b[0])):', gerade jetzt'}</small></span></div>`).join('')
+      +list('free').filter(f=>f.to>=n).sort((a,b)=>a.from.localeCompare(b.from)).map(f=>item('free',f,(f.from===f.to?nice(f.from):nice(f.from)+' bis '+nice(f.to))+', selbst eingetragen')).join('')
+      +`<p><button data-a="new" data-k="free">Freien Tag eintragen</button></p>`+(end?`<p class="soft">Feriendaten: OpenHolidays (ODbL), bis ${dt(end).getFullYear()}. Bewegliche Ferientage deiner Schule trägst du selbst ein.</p>`:'');
+  }else if(view==='termine'){
+    top='<div class="head"><h1>Termine</h1><button class="main" data-a="new" data-k="events">Termin eintragen</button></div>';
+    const E=list('events').sort((a,b)=>a.day.localeCompare(b.day)||a.start.localeCompare(b.start)),sub=e=>(e.to&&e.to>e.day?nice(e.day)+' bis '+nice(e.to):rel(e.day))+(allDay(e)?', ganztägig':`, ${esc(e.start)} bis ${esc(e.end)} Uhr`)+(e.travel&&!allDay(e)?', '+dur(e.travel)+' Fahrt':'')+(e.note?`<br>${esc(e.note)}`:'');
+    const fut=E.filter(e=>(e.to||e.day)>=n),old=E.filter(e=>(e.to||e.day)<n).reverse();
+    h=fut.map(e=>item('events',e,sub(e))).join('')||'<p class="soft">Trag hier alles ein, was nur einmal vorkommt: Familientreffen, Zahnarzt, Geburtstage. Im Tagesplan halte ich die Zeit frei.</p>';
+    if(old.length)h+=`<details><summary>Vorbei (${old.length})</summary>${old.slice(0,60).map(e=>item('events',e,sub(e))).join('')}</details>`;
+  }else{
+    top='<div class="head"><h1>Hobbys</h1><button class="main" data-a="new" data-k="hobbies">Hobby eintragen</button></div>';
+    h=list('hobbies').map(x=>{let nx='';for(let i=0;i<120&&!nx;i++){const d=plus(n,i);if(hobbyOff(x,d)==='')nx=d}
+      return item('hobbies',x,`${x.days.map(d=>WD[d]).join(', ')}${x.every===2?', alle 2 Wochen':''}, ${x.start?'um '+esc(x.start)+' Uhr':'Uhrzeit flexibel'}, ${dur(x.mins)}${x.travel?' und je '+dur(x.travel)+' Fahrt':''}<br>${nx?'Nächstes Mal: '+rel(nx):'Pause bis auf Weiteres'}`)}).join('')||'<p class="soft">Trag ein, was du regelmäßig machst. Mit fester Uhrzeit, zum Beispiel beim Training, halte ich die Zeit samt Fahrt frei. Ohne Uhrzeit suche ich dir im Tagesplan einen passenden Platz.</p>';
+  }
+  const sx=$('strip')?.scrollLeft;$('top').innerHTML=top;$('view').innerHTML=h;if(sx&&$('strip'))$('strip').scrollLeft=sx;if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
+}
+
+/* Formulare */
+const MIN=[10,15,20,30,45,60,90,120,180],FAHRT=[0,5,10,15,20,25,30,45,60,90],opt=(o,v)=>o.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(n)}</option>`).join('');
+const NAMES={tasks:'Aufgabe',folders:'Ordner',lessons:'Stunde',hobbies:'Hobby',events:'Termin',free:'Freie Zeit'};
+const inp=(l,n,v,t='text',x='')=>`<label>${l}<input type="${t}" id="f-${n}" name="${n}" value="${esc(v)}" ${x}></label>`,sel=(l,n,o,v)=>`<label>${l}<select id="f-${n}" name="${n}">${opt(o,v)}</select></label>`,two=(a,b)=>`<div class="two">${a}${b}</div>`;
+const mins=v=>[...new Set([...MIN,+v||30])].sort((a,b)=>a-b).map(m=>[m,dur(m)]),fahrt=v=>sel('Fahrzeit pro Weg','travel',[...new Set([...FAHRT,+v||0])].sort((a,b)=>a-b).map(m=>[m,m?dur(m):'Keine']),+v||0);
+const area=v=>`<label>Notiz<textarea id="f-note" name="note" rows="2" maxlength="1000">${esc(v)}</textarea></label>`;
+function open(k,id,v){
+  form={k,id};let h='';
+  if(k==='tasks')h=inp('Aufgabe','title',v.title,'text','maxlength="200"')+two(inp('Machen am (leer = später)','day',v.day,'date'),sel('Dauer','mins',mins(v.mins),v.mins))+inp('Fällig bis (falls es einen Termin gibt)','due',v.due,'date')+sel('Eigener Ordner','folder',[['','Keiner'],...list('folders').map(f=>[f.id,f.name])],v.folder)+`<label class="check"><input type="checkbox" id="f-prio" name="prio" ${v.prio?'checked':''}>Wichtig, zuerst einplanen</label>`+area(v.note);
+  if(k==='folders')h=inp('Name','name',v.name,'text','maxlength="40"')+sel('Farbe','color',Object.entries(PAL).map(([c,p])=>[c,p[2]]),v.color)+`<fieldset><legend>Bild</legend><div class="syms">${Object.entries(SYM).map(([s,d])=>`<label><input type="radio" id="f-s-${s}" name="sym" value="${s}" aria-label="${d[0]}" ${s===(SYM[v.sym]?v.sym:'stern')?'checked':''}>${sym(s,'i')}</label>`).join('')}</div></fieldset>`;
+  if(k==='lessons')h=inp('Fach','name',v.name,'text','maxlength="60"')+sel('Tag','wd',WD.slice(1).map((w,i)=>[i+1,w]),v.wd)+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'));
+  if(k==='hobbies')h=inp('Hobby','name',v.name,'text','maxlength="60"')+`<fieldset><legend>An welchen Tagen?</legend><div class="days">${WD.slice(1).map((w,i)=>`<label class="check"><input type="checkbox" id="f-d${i+1}" name="days" value="${i+1}" ${(v.days||[]).includes(i+1)?'checked':''}>${w.slice(0,2)}</label>`).join('')}</div></fieldset>`
+    +sel('Wie oft?','every',[[1,'Jede Woche'],[2,'Alle 2 Wochen']],v.every||1)+`<div id="anchorBox">${inp('Wann ist das nächste Mal?','anchor',v.anchor,'date')}</div>`
+    +inp('Feste Uhrzeit (leer = flexibel)','start',v.start,'time')+two(sel('Dauer','mins',mins(v.mins),v.mins),fahrt(v.travel))
+    +sel('In den Schulferien','hol',[['statt','Findet statt'],['aus','Fällt aus']],v.hol||'statt')
+    +`<fieldset><legend>Pause, zum Beispiel 2 Wochen</legend>${two(inp('Von','pfrom',v.pfrom,'date'),inp('Bis einschließlich','pto',v.pto,'date'))}</fieldset>`;
+  if(k==='events')h=inp('Was ist los?','name',v.name,'text','maxlength="80"')+two(inp('Tag','day',v.day,'date'),inp('Bis Tag (falls mehrere)','to',v.to,'date'))+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'))+'<p class="soft">Ohne Uhrzeit oder über mehrere Tage gilt der Termin ganztägig.</p>'+fahrt(v.travel)+area(v.note);
+  if(k==='free')h=inp('Name','name',v.name,'text','maxlength="60"')+two(inp('Von','from',v.from,'date'),inp('Bis einschließlich','to',v.to,'date'))+'<p class="soft">In dieser Zeit plane ich ohne Stundenplan.</p>';
+  $('dt').textContent=NAMES[k]+(id?' bearbeiten':' eintragen');
+  $('form').innerHTML=h+`<p id="err" class="warn" role="alert" hidden></p><div class="acts"><button class="main">Speichern</button><button type="button" data-a="close">Abbrechen</button>${id?'<button type="button" class="del" data-a="del">Löschen</button>':''}</div>`;
+  if(k==='hobbies'){const f=()=>$('anchorBox').hidden=$('f-every').value!=='2';$('f-every').onchange=f;f()}
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+}
+const read=()=>{const f=new FormData($('form')),v=Object.fromEntries(f);if(form.k==='hobbies')v.days=f.getAll('days').map(Number);if(form.k==='tasks')v.prio=f.has('prio');for(const k of['mins','wd','travel','every'])if(k in v)v[k]=+v[k];return v};
+$('form').onsubmit=e=>{e.preventDefault();const v=read(),{k,id}=form,nk=k==='tasks'?'title':'name';v[nk]=v[nk].trim();
+  if(k==='free'&&!v.to)v.to=v.from;if(k==='events'&&v.to===v.day)v.to='';if(k==='hobbies'&&v.every===1)v.anchor='';
+  const er=!v[nk]?'Bitte gib einen Namen ein.':k==='lessons'&&!(v.start&&v.end&&v.end>v.start)?'Das Ende muss nach dem Beginn liegen.'
+    :k==='hobbies'?(!v.days.length?'Wähle mindestens einen Tag.':v.every===2&&!v.anchor?'Trag ein, wann das nächste Mal ist. Dann kenne ich den Rhythmus.':v.every===2&&!v.days.includes(wday(v.anchor))?'Das nächste Mal muss auf einen der gewählten Tage fallen.':v.pfrom&&v.pto&&v.pto<v.pfrom?'Das Ende der Pause liegt vor dem Anfang.':'')
+    :k==='events'?(!v.day?'Wähle einen Tag.':v.to&&v.to<v.day?'Der letzte Tag liegt vor dem ersten.':!v.to&&!!v.start!==!!v.end?'Trag Beginn und Ende ein, oder lass beides leer.':!v.to&&v.start&&v.end<=v.start?'Das Ende muss nach dem Beginn liegen.':'')
+    :k==='free'?(!v.from?'Wähle den ersten freien Tag.':v.to<v.from?'Der letzte Tag liegt vor dem ersten.':''):'';
+  if(er){$('err').textContent=er;$('err').hidden=false;$('err').scrollIntoView({block:'nearest'});return}
+  put(k,id||'x'+uid(),{at:Date.now(),...(id?S[k][id]:{}),...v});$('dlg').close()};
+$('dlg').onclose=()=>form=null;
+
+$('add').onsubmit=e=>{e.preventDefault();const t=$('quick').value.trim();if(!t)return;const n=today();
+  put('tasks','x'+uid(),{title:t,day:view==='heute'||view==='ordner'?n:view==='morgen'?plus(n,1):'',folder:S.folders[view]?view:'',mins:30,due:'',prio:false,note:'',done:false,at:Date.now()});$('quick').value='';if(view==='ordner')say('Liegt jetzt in „Heute“.')};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,k,id,d,v}=b.dataset,t=S.tasks[id];
+  if(a==='go')location.hash=v;
+  if(a==='pd'){planDate=d;render()}
+  if(a==='new')open(k,null,{lessons:{wd:b.dataset.wd||1,start:'08:00',end:'08:45'},hobbies:{mins:60,days:[],travel:0},events:{day:today()},free:{from:today()},folders:{color:'petrol',sym:'stern'}}[k]);
+  if(a==='edit'&&S[k][id])open(k,id,S[k][id]);
+  if(a==='close')$('dlg').close();
+  if(a==='tick'&&t)change('tasks',id,{...t,done:!t.done,doneOn:t.done?'':today()},t.done?'':'Erledigt, super!');
+  if(a==='htick'&&S.hobbies[id])change('hobbies',id,{...S.hobbies[id],doneOn:today()},'Erledigt, super!');
+  if(a==='day'&&t)change('tasks',id,{...t,day:d},'Verschoben auf '+rel(d)+'.');
+  if(a==='moveall'){const old=b.dataset.ids.split(' ').filter(i=>S.tasks[i]).map(i=>[i,S.tasks[i]]);old.forEach(([i,o])=>put('tasks',i,{...o,day:d}));say(old.length+' Aufgaben verschoben.',()=>old.forEach(([i,o])=>put('tasks',i,o)))}
+  if(a==='del'){const{k,id}=form,o=S[k][id];$('dlg').close();
+    const inside=k==='folders'?list('tasks').filter(t=>t.folder===id):[];inside.forEach(({id:i,...o})=>put('tasks',i,{...o,folder:''}));
+    put(k,id,null);say(NAMES[k]+' gelöscht.'+(inside.length?' Die Aufgaben bleiben erhalten.':''),()=>{put(k,id,o);inside.forEach(({id:i,...o})=>put('tasks',i,o))})}
+});
+$('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
+for(const[i,k]of[['s-from','from'],['s-to','to']])$(i).onchange=()=>{const P={...prefs(),[k]:$(i).value};if(!P.from||!P.to||P.to<=P.from){say('„Spätestens bis“ muss nach „Frühestens ab“ liegen.');return}put('settings','main',P)};
+$('s-land').onchange=()=>put('settings','main',{...prefs(),land:$('s-land').value});
+const route=()=>{view=location.hash.slice(1)||'ordner';render();scrollTo(0,0)};addEventListener('hashchange',route);
+let minute='';const tick=()=>{const m=today()+(view==='plan'||view==='ordner'?nowMin():'');if(m!==minute&&!document.activeElement?.closest?.('#prefs')){minute=m;render()}};setInterval(tick,15000);document.addEventListener('visibilitychange',()=>document.hidden||tick());
+
+$('save').onclick=async()=>{const name='tagesplaner-'+today()+'.json',data=JSON.stringify({app:KEY,...S}),done=()=>{put('settings','backup',{on:today()});say('Sicherung gespeichert.')};
+  try{
+    if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:name,data});return done()}
+    const f=new File([data],name,{type:'application/json'});
+    if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return done()}
+    const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000);done();
+  }catch{say('Es wurde keine Sicherung gespeichert.')}};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch{}
+  if(o?.app!==KEY){say('Das ist keine Sicherung aus dieser App.');return}
+  const old=JSON.stringify(S);Object.assign(S,clean(o));store();render();say('Sicherung geladen, der bisherige Stand wurde ersetzt.',()=>{Object.assign(S,JSON.parse(old));store();render()})};
+addEventListener('storage',e=>{if(e.key===KEY){pull();render()}});
+
+function start(saved){
+  view=location.hash.slice(1)||'ordner';pull();ready=true;render();
+  if(saved?.q)$('quick').value=saved.q;if(saved?.form)open(saved.form.k,saved.form.id,saved.form.v);
+  navigator.storage?.persist?.().catch(()=>{});
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('quick').value,form:form&&{...form,v:read()}}));
+if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
