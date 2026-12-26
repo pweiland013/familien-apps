@@ -3,7 +3,7 @@
 Kleine Web-Apps fürs Handy, ohne Konto und ohne Server.
 
 - [Tagesplaner](https://pweiland013.github.io/familien-apps/tagesplaner/): Aufgaben, Stundenplan, Hobbys und Tagesplan
-- [Bücherregal](https://pweiland013.github.io/familien-apps/buecherregal/): eigene Bücher fotografieren, einräumen und dekorieren
+- [Bücherregal](https://pweiland013.github.io/familien-apps/buecherregal/): eigene Bücher fotografieren, einräumen und dekorieren ([Widget fürs iPhone](buecherregal/widget/README.md))
 
 ## Regeln
 - Dieses Repository ist öffentlich: keine Namen, Schulen, Fotos oder andere persönlichen Angaben und keine Zugangsdaten.
