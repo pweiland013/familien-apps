@@ -155,7 +155,7 @@ const prefs=()=>({from:'07:00',to:'21:00',land:'',way:0,...S.settings.main});
 const KEY='tagesplaner-v1',D=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:'',T=v=>/^\d\d:\d\d$/.test(v)?v:'';
 const clean=o=>{const R={};for(const c of COLS){R[c]={};for(const[i,d]of Object.entries(o?.[c]||{}))if(/^[\w-]{1,60}$/.test(i)&&d&&typeof d==='object')R[c][i]={...d}}
   for(const t of Object.values(R.tasks)){t.title=String(t.title||'Aufgabe');t.mins=+t.mins||30;t.day=D(t.day);t.due=D(t.due);t.doneOn=D(t.doneOn);t.sub=Array.isArray(t.sub)?t.sub.filter(x=>x?.t).map(x=>({t:String(x.t).slice(0,200),done:!!x.done})):[]}
-  for(const h of Object.values(R.hobbies)){h.mins=+h.mins||60;h.travel=+h.travel||0;h.every=+h.every===2?2:1;h.days=Array.isArray(h.days)?h.days.map(Number):[];h.start=T(h.start);for(const k of['anchor','pfrom','pto','doneOn'])h[k]=D(h[k])}
+  for(const h of Object.values(R.hobbies)){h.mins=+h.mins||60;h.travel=+h.travel||0;h.every=+h.every===2?2:1;h.flex=+h.flex>=2&&+h.flex<=14?Math.round(+h.flex):0;h.days=Array.isArray(h.days)?h.days.map(Number):[];h.start=T(h.start);for(const k of['anchor','pfrom','pto','doneOn'])h[k]=D(h[k])}
   for(const l of Object.values(R.lessons)){l.start=T(l.start)||'08:00';l.end=T(l.end)||'08:45'}
   for(const[i,e]of Object.entries(R.events)){e.day=D(e.day);e.to=D(e.to);e.start=T(e.start);e.end=T(e.end);e.travel=+e.travel||0;e.cat=e.cat==='schule'?'schule':'allgemein';e.rep=/^[1-9]\d?[dwmy]$/.test(e.rep)?e.rep:'';e.rend=D(e.rend);e.hold=['ja','nein'].includes(e.hold)?e.hold:'';e.ex=Array.isArray(e.ex)?e.ex.filter(D):[];if(!e.day)delete R.events[i]}
   for(const[i,f]of Object.entries(R.free)){f.from=D(f.from);f.to=D(f.to)||f.from;if(!f.from)delete R.free[i]}
@@ -202,14 +202,26 @@ function inList(v,t){const n=today(),m=plus(n,1);
   if(v==='heute')return!!t.day&&t.day<=n;if(v==='morgen')return t.day===m;if(v==='spaeter')return!t.day||t.day>m;return t.folder===v}
 const urgent=t=>!t.done&&t.due&&t.due<=plus(today(),1)&&(!t.day||t.day>t.due);
 
+/* Hobbys „alle paar Tage“: Zieltag ist letztes Mal + Abstand. Einen Tag früher oder später nur, wenn dort deutlich mehr Platz ist.
+   Nach spätestens einem Tag Aufschub ist der nächste passende Tag dran, damit nichts endlos wandert. */
+let FLEX=null;
+function flexDays(){if(FLEX)return FLEX;FLEX={};const H=list('hobbies').filter(h=>h.flex);if(!H.length)return FLEX;
+  const n=today(),now=nowMin(),N=28,room=[...Array(N)].map((_,i)=>{const R=plan(plus(n,i),now,true);return{free:R.free,max:R.max}});
+  for(const h of H){const need=h.mins+2*h.travel,out=FLEX[h.id]=[],ok=i=>i>=0&&i<N&&hobbyOff(h,plus(n,i))===''&&!(i===0&&h.doneOn===n)&&room[i].max>=need&&room[i].free>=need;
+    let T=diff(n,h.doneOn?plus(h.doneOn,h.flex):h.anchor||n),min=0;
+    while(T<N){let best=-1,top=-1e9;for(const i of[T,T+1,T-1])if(i>=min&&ok(i)){const v=Math.min(room[i].free,240)-60*Math.abs(i-T);if(v>top){top=v;best=i}}
+      if(best<0)for(let i=Math.max(min,T);i<N;i++)if(ok(i)){best=i;break}
+      if(best<0)break;out.push(plus(n,best));room[best].free-=need;min=best+1;T=best+h.flex}}
+  return FLEX}
+
 /* Tagesplan: feste Zeiten mit Fahrt, dann Dringendes, Hobbys möglichst spät, dann der Rest */
-function plan(date,now){
+function plan(date,now,noFlex){
   const P=prefs(),isT=date===today(),wd=wday(date),to=tm(P.to),from=Math.max(tm(P.from),isT?Math.ceil(now/5)*5:0),fix=[],over=[],skip=[],PAUSE=10,free=off(date);
   /* Mehrtägige Schultermine (Klassenfahrt) ersetzen den Stundenplan; gleiche Fächer direkt hintereinander werden zusammengefasst */
   if(!free&&!list('events').some(e=>e.cat==='schule'&&multi(e)&&occ(e,date)))list('lessons').filter(l=>+l.wd===wd).sort((a,b)=>a.start.localeCompare(b.start)).forEach(l=>{const q=fix.at(-1);if(q&&q.name===l.name&&q.e===tm(l.start))q.e=tm(l.end);else fix.push({s:tm(l.start),e:tm(l.end),name:l.name,k:'lesson',tr:0})});
   const les=[...fix],way=+P.way||0,l0=Math.min(...les.map(l=>l.s)),l1=Math.max(...les.map(l=>l.e));
-  const hob=[];for(const h of list('hobbies')){const r=hobbyOff(h,date);if(r===null)continue;if(r)skip.push(h.name+' '+r);else hob.push(h)}
-  hob.filter(h=>h.start).forEach(h=>fix.push({s:tm(h.start),e:tm(h.start)+h.mins,name:h.name,k:'hobby',tr:h.travel}));
+  const hob=[];for(const h of list('hobbies')){if(h.flex){if(!noFlex&&flexDays()[h.id]?.includes(date))hob.push(h);continue}const r=hobbyOff(h,date);if(r===null)continue;if(r)skip.push(h.name+' '+r);else hob.push(h)}
+  hob.filter(h=>h.start&&!h.flex).forEach(h=>fix.push({s:tm(h.start),e:tm(h.start)+h.mins,name:h.name,k:'hobby',tr:h.travel}));
   const ev=list('events').map(e=>occ(e,date)).filter(Boolean),all=ev.filter(allDay).map(e=>({...e,block:e.hold?e.hold==='ja':multi(e)||(e.cat!=='schule'&&!e.rep&&e.src!=='kal')})),blocked=all.some(e=>e.block);
   ev.filter(e=>!allDay(e)).forEach(e=>fix.push({s:tm(e.start),e:tm(e.end),name:e.name,k:'event',cat:e.cat,tr:e.travel,note:e.note}));
   for(const a of fix)if(a.k!=='lesson'){const c=fix.filter(b=>b!==a&&!(a.cat==='schule'&&b.k==='lesson')&&a.s-a.tr<b.e+b.tr&&b.s-b.tr<a.e+a.tr).map(b=>b.name);if(a.k==='hobby')c.push(...all.filter(e=>e.block).map(e=>e.name));if(way&&a.cat!=='schule'&&les.length&&!c.length&&((a.s-a.tr<l1+way&&a.e+a.tr>l1)||(a.s-a.tr<l0&&a.e+a.tr>l0-way)))c.push('dem Schulweg');a.clash=c.join(', ')}
@@ -221,12 +233,12 @@ function plan(date,now){
   const place=(x,late)=>{const tr=x.travel||0,len=x.mins+2*tr;for(const g of late?[...gaps].reverse():gaps)if(g.e-g.s>=len){let s;if(late){s=g.e-len;g.e=s-PAUSE}else{s=g.s;g.s+=len+PAUSE}
     out.push({s:s+tr,e:s+tr+x.mins,tr,name:x.title||x.name,k:x.title?'task':'hobby',id:x.id,due:x.due,sub:x.sub});return}over.push(x)};
   const ts=list('tasks').filter(t=>!t.done&&t.day&&(isT?t.day<=date:t.day===date)).sort(order),must=t=>t.prio||(t.due&&t.due<=plus(date,1));
-  ts.filter(must).forEach(t=>place(t));hob.filter(h=>!h.start&&h.doneOn!==date).forEach(h=>place(h,true));ts.filter(t=>!must(t)).forEach(t=>place(t));
+  ts.filter(must).forEach(t=>place(t));hob.filter(h=>(!h.start||h.flex)&&h.doneOn!==date).forEach(h=>place(h,true));ts.filter(t=>!must(t)).forEach(t=>place(t));
   const rows=way&&les.length?[{s:l0-way,e:l0,name:'Schulweg',k:'trip'},{s:l1,e:l1+way,name:'Heimweg von der Schule',k:'trip'}]:[];for(const i of out){if(i.tr)rows.push({s:i.s-i.tr,e:i.s,name:'Fahrt zu '+i.name,k:'trip'},{s:i.e,e:i.e+i.tr,name:'Heimfahrt',k:'trip'});rows.push(i)}
   rows.forEach(r=>r.past=isT&&r.e<=now);rows.sort((a,b)=>a.s-b.s||a.e-b.e);
   const left=gaps.map(g=>g.e-g.s).filter(n=>n>=10),max=Math.max(0,...left);
   const tips=list('tasks').filter(t=>!t.done&&(!t.day||t.day>date)&&t.mins<=max).sort(order).slice(0,3);
-  return{rows,over,tips,skip,all,blocked,off:free,free:left.reduce((a,b)=>a+b,0)}
+  return{rows,over,tips,skip,all,blocked,max,off:free,free:left.reduce((a,b)=>a+b,0)}
 }
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 
@@ -245,7 +257,7 @@ function subs(t){const u=t.sub||[];if(!u.length||t.done)return'';const d=u.filte
 const item=(k,x,sub)=>`<div class="row"><button class="t" data-a="edit" data-k="${k}" data-id="${esc(x.id)}">${esc(x.name)}<small>${sub}</small></button></div>`;
 
 function render(){
-  if(!ready)return;
+  if(!ready)return;FLEX=null;
   if(view==='tabelle'&&TB&&$('tb'))return;if(view!=='tabelle')TB=null;
   const foc=document.activeElement?.id,n=today(),all=list('tasks'),P=prefs();let top='',h='';
   if(!FIX[view]&&!S.folders[view]&&!VIEWS.includes(view))view='ordner';
@@ -313,8 +325,8 @@ function render(){
     if(old.length)h+=`<details><summary>Vorbei (${old.length})</summary><div class="cards">${old.slice(0,60).map(card).join('')}</div></details>`;
   }else{
     top='<div class="head"><h1>Hobbys</h1><button class="main" data-a="new" data-k="hobbies">Hobby eintragen</button></div>';
-    h=list('hobbies').map(x=>{let nx='';for(let i=0;i<400&&!nx;i++){const d=plus(n,i);if(hobbyOff(x,d)==='')nx=d}
-      return{x,nx}}).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9')||a.x.start.localeCompare(b.x.start)).map(({x,nx})=>`<button class="hb" ${pal(PAL[x.color]?x.color:farbe(x.name))} data-a="edit" data-k="hobbies" data-id="${esc(x.id)}"><span class="h">${sym(x.sym||'herz')}<span><strong>${esc(x.name)}</strong><small>${x.start?esc(x.start)+' bis '+hm(tm(x.start)+x.mins)+' Uhr':'Flexibel, '+dur(x.mins)}${x.travel?', je '+dur(x.travel)+' Fahrt':''}</small></span></span><span class="dots">${WD.slice(1).map((w,i)=>`<i class="${x.days.includes(i+1)?'on':''}">${w.slice(0,2)}</i>`).join('')}</span><small><b>${nx?'Nächstes Mal: '+rel(nx):'Pause bis auf Weiteres'}</b>${x.every===2?', alle 2 Wochen':''}${x.hol==='aus'?', nicht in den Ferien':''}</small></button>`).join('');
+    h=list('hobbies').map(x=>{const fd=x.flex?flexDays()[x.id]||[]:null;let nx=fd?.[0]||'';for(let i=0;!fd&&i<400&&!nx;i++){const d=plus(n,i);if(hobbyOff(x,d)==='')nx=d}
+      return{x,nx,fd}}).sort((a,b)=>(a.nx||'9').localeCompare(b.nx||'9')||a.x.start.localeCompare(b.x.start)).map(({x,nx,fd})=>`<button class="hb" ${pal(PAL[x.color]?x.color:farbe(x.name))} data-a="edit" data-k="hobbies" data-id="${esc(x.id)}"><span class="h">${sym(x.sym||'herz')}<span><strong>${esc(x.name)}</strong><small>${x.start&&!x.flex?esc(x.start)+' bis '+hm(tm(x.start)+x.mins)+' Uhr':'Flexibel, '+dur(x.mins)}${x.travel?', je '+dur(x.travel)+' Fahrt':''}</small></span></span><span class="dots">${WD.slice(1).map((w,i)=>`<i class="${(fd?fd.some(d=>diff(n,d)<7&&wday(d)===i+1):x.days.includes(i+1))?'on':''}">${w.slice(0,2)}</i>`).join('')}</span><small><b>${fd?(nx?'Geplant: '+fd.slice(0,3).map(rel).join(' · '):'In den nächsten Wochen finde ich keinen Platz'):nx?'Nächstes Mal: '+rel(nx):'Pause bis auf Weiteres'}</b>${fd?'<br>'+flexText(x.flex)+', ich suche den Tag aus':''}${x.every===2?', alle 2 Wochen':''}${x.hol==='aus'?', nicht in den Ferien':''}</small></button>`).join('');
     h=h?'<div class="cards">'+h+'</div>':''||'<p class="soft">Trag ein, was du regelmäßig machst. Mit fester Uhrzeit, zum Beispiel beim Training, halte ich die Zeit samt Fahrt frei. Ohne Uhrzeit suche ich dir im Tagesplan einen passenden Platz.</p>';
   }
   const sx=$('strip')?.scrollLeft;$('top').innerHTML=top;$('view').innerHTML=h;if(sx&&$('strip'))$('strip').scrollLeft=sx;if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
@@ -326,15 +338,16 @@ const NAMES={tasks:'Aufgabe',folders:'Ordner',lessons:'Stunde',hobbies:'Hobby',e
 const inp=(l,n,v,t='text',x='')=>`<label>${l}<input type="${t}" id="f-${n}" name="${n}" value="${esc(v)}" ${x}></label>`,sel=(l,n,o,v)=>`<label>${l}<select id="f-${n}" name="${n}">${opt(o,v)}</select></label>`,two=(a,b)=>`<div class="two">${a}${b}</div>`;
 const mins=v=>[...new Set([...MIN,+v||30])].sort((a,b)=>a-b).map(m=>[m,dur(m)]),fahrt=v=>sel('Fahrzeit pro Weg','travel',[...new Set([...FAHRT,+v||0])].sort((a,b)=>a-b).map(m=>[m,m?dur(m):'Keine']),+v||0);
 const farben=v=>sel('Farbe','color',Object.entries(PAL).map(([c,p])=>[c,p[2]]),v),bild=(v,std)=>`<fieldset><legend>Bild</legend><div class="syms">${Object.entries(SYM).map(([k,d])=>`<label><input type="radio" id="f-s-${k}" name="sym" value="${k}" aria-label="${d[0]}" ${k===(SYM[v]?v:std)?'checked':''}>${sym(k,'i')}</label>`).join('')}</div></fieldset>`;
+const flexText=n=>n===7?'Einmal pro Woche':'Etwa alle '+n+' Tage';
 const area=v=>`<label>Notiz<textarea id="f-note" name="note" rows="2" maxlength="1000">${esc(v)}</textarea></label>`;
 function open(k,id,v){
   form={k,id};let h='';
   if(k==='tasks')h=inp('Aufgabe','title',v.title,'text','maxlength="200"')+two(inp('Machen am (leer = später)','day',v.day,'date'),sel('Dauer','mins',mins(v.mins),v.mins))+`<label>Einzelne Schritte (pro Zeile einer)<textarea id="f-steps" name="steps" rows="4" placeholder="Thema aussuchen\nBilder suchen\nVortrag üben">${esc((v.sub||[]).map(x=>x.t).join('\n'))}</textarea></label>`+inp('Fällig bis (falls es einen Termin gibt)','due',v.due,'date')+sel('Eigener Ordner','folder',[['','Keiner'],...list('folders').map(f=>[f.id,f.name])],v.folder)+`<label class="check"><input type="checkbox" id="f-prio" name="prio" ${v.prio?'checked':''}>Wichtig, zuerst einplanen</label>`+area(v.note);
   if(k==='folders')h=inp('Name','name',v.name,'text','maxlength="40"')+sel('Farbe','color',Object.entries(PAL).map(([c,p])=>[c,p[2]]),v.color)+bild(v.sym,'stern');
   if(k==='lessons')h=inp('Fach','name',v.name,'text','maxlength="60"')+sel('Tag','wd',WD.slice(1).map((w,i)=>[i+1,w]),v.wd)+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'));
-  if(k==='hobbies')h=inp('Hobby','name',v.name,'text','maxlength="60"')+`<fieldset><legend>An welchen Tagen?</legend><div class="days">${WD.slice(1).map((w,i)=>`<label class="check"><input type="checkbox" id="f-d${i+1}" name="days" value="${i+1}" ${(v.days||[]).includes(i+1)?'checked':''}>${w.slice(0,2)}</label>`).join('')}</div></fieldset>`
-    +sel('Wie oft?','every',[[1,'Jede Woche'],[2,'Alle 2 Wochen']],v.every||1)+`<div id="anchorBox">${inp('Wann ist das nächste Mal?','anchor',v.anchor,'date')}</div>`
-    +inp('Feste Uhrzeit (leer = flexibel)','start',v.start,'time')+two(sel('Dauer','mins',mins(v.mins),v.mins),fahrt(v.travel))
+  if(k==='hobbies')h=inp('Hobby','name',v.name,'text','maxlength="60"')+`<fieldset><legend id="dayL">An welchen Tagen?</legend><div class="days">${WD.slice(1).map((w,i)=>`<label class="check"><input type="checkbox" id="f-d${i+1}" name="days" value="${i+1}" ${(v.days||[]).includes(i+1)?'checked':''}>${w.slice(0,2)}</label>`).join('')}</div></fieldset>`
+    +sel('Wie oft?','every',[[1,'Jede Woche, feste Tage'],[2,'Alle 2 Wochen, feste Tage'],...[2,3,4,5,7].concat([2,3,4,5,7].includes(v.flex)||!v.flex?[]:[v.flex]).map(n=>['f'+n,flexText(n)+' (flexibel)'])],v.flex?'f'+v.flex:v.every||1)+`<div id="anchorBox">${inp('Wann ist das nächste Mal?','anchor',v.anchor,'date')}</div>`
+    +`<div id="startBox">${inp('Feste Uhrzeit (leer = flexibel)','start',v.start,'time')}</div><p id="flexInfo" class="soft">Ich nehme den Tag, an dem am meisten Platz ist. Hak das Hobby im Tagesplan ab, dann zähle ich von da an weiter.</p>`+two(sel('Dauer','mins',mins(v.mins),v.mins),fahrt(v.travel))
     +sel('In den Schulferien','hol',[['statt','Findet statt'],['aus','Fällt aus']],v.hol||'statt')
     +`<fieldset><legend>Pause, zum Beispiel 2 Wochen</legend>${two(inp('Von','pfrom',v.pfrom,'date'),inp('Bis einschließlich','pto',v.pto,'date'))}</fieldset>`+farben(PAL[v.color]?v.color:farbe(v.name||''))+bild(v.sym,'herz');
   if(k==='events')h=inp('Was ist los?','name',v.name,'text','maxlength="80"')+sel('Bereich','cat',Object.entries(CAT).map(([c,x])=>[c,x[0]]),v.cat)+two(inp('Tag','day',v.day,'date'),inp('Bis Tag (falls mehrere)','to',v.to,'date'))+two(inp('Beginn','start',v.start,'time'),inp('Ende','end',v.end,'time'))+'<p class="soft">Ohne Uhrzeit oder über mehrere Tage gilt der Termin ganztägig.</p>'+sel('Wenn er ganztägig ist','hold',[['','Automatisch entscheiden'],['ja','Den Tag freihalten'],['nein','Trotzdem Aufgaben einplanen']],v.hold)
@@ -343,13 +356,13 @@ function open(k,id,v){
   $('dt').textContent=NAMES[k]+(id?' bearbeiten':' eintragen');
   $('form').innerHTML=h+`<p id="err" class="warn" role="alert" hidden></p><div class="acts"><button class="main">Speichern</button><button type="button" data-a="close">Abbrechen</button>${k==='events'&&id&&v.rep&&nextOcc(v,today())?`<button type="button" data-a="skip" data-d="${nextOcc(v,today()).day}">Am ${nice(nextOcc(v,today()).day)} fällt es aus</button>`:''}${id?'<button type="button" class="del" data-a="del">Löschen</button>':''}</div>`;
   if(k==='events'){const f=()=>{const x=$('f-rep').value;$('ownBox').hidden=x!=='x';$('endBox').hidden=!x};$('f-rep').onchange=f;f()}
-  if(k==='hobbies'){const f=()=>$('anchorBox').hidden=$('f-every').value!=='2';$('f-every').onchange=f;f()}
+  if(k==='hobbies'){const f=()=>{const e=$('f-every').value,x=e[0]==='f';$('anchorBox').hidden=e!=='2';$('startBox').hidden=x;$('flexInfo').hidden=!x;$('dayL').textContent=x?'An welchen Tagen geht es? (leer = egal)':'An welchen Tagen?'};$('f-every').onchange=f;f()}
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
-const read=()=>{const f=new FormData($('form')),v=Object.fromEntries(f);if(form.k==='hobbies')v.days=f.getAll('days').map(Number);if(form.k==='tasks')v.prio=f.has('prio');for(const k of['mins','wd','travel','every'])if(k in v)v[k]=+v[k];if(form.k==='events'){if(v.rep==='x')v.rep=Math.min(99,Math.max(1,parseInt(v.rn)||1))+v.ru;delete v.rn;delete v.ru;if(!v.rep)v.rend=''}
+const read=()=>{const f=new FormData($('form')),v=Object.fromEntries(f);if(form.k==='hobbies'){v.days=f.getAll('days').map(Number);v.flex=v.every[0]==='f'?+v.every.slice(1):0;if(v.flex)v.every=1}if(form.k==='tasks')v.prio=f.has('prio');for(const k of['mins','wd','travel','every'])if(k in v)v[k]=+v[k];if(form.k==='events'){if(v.rep==='x')v.rep=Math.min(99,Math.max(1,parseInt(v.rn)||1))+v.ru;delete v.rn;delete v.ru;if(!v.rep)v.rend=''}
   if(form.k==='tasks'){const old=[...(S.tasks[form.id]?.sub||[])];v.sub=v.steps.split('\n').map(x=>x.trim().slice(0,200)).filter(Boolean).map(t=>{const i=old.findIndex(o=>o.t===t);return i<0?{t,done:false}:old.splice(i,1)[0]});delete v.steps}return v};
 $('form').onsubmit=e=>{e.preventDefault();const v=read(),{k,id}=form,nk=k==='tasks'?'title':'name';v[nk]=v[nk].trim();
-  if(k==='free'&&!v.to)v.to=v.from;if(k==='events'&&v.to===v.day)v.to='';if(k==='hobbies'&&v.every===1)v.anchor='';
+  if(k==='free'&&!v.to)v.to=v.from;if(k==='events'&&v.to===v.day)v.to='';if(k==='hobbies'&&v.every===1)v.anchor='';if(k==='hobbies'&&v.flex){v.start='';if(!v.days.length)v.days=[1,2,3,4,5,6,7];v.anchor=S.hobbies[id]?.flex&&S.hobbies[id].anchor||today()}
   const er=!v[nk]?'Bitte gib einen Namen ein.':k==='lessons'&&!(v.start&&v.end&&v.end>v.start)?'Das Ende muss nach dem Beginn liegen.'
     :k==='hobbies'?(!v.days.length?'Wähle mindestens einen Tag.':v.every===2&&!v.anchor?'Trag ein, wann das nächste Mal ist. Dann kenne ich den Rhythmus.':v.every===2&&!v.days.includes(wday(v.anchor))?'Das nächste Mal muss auf einen der gewählten Tage fallen.':v.pfrom&&v.pto&&v.pto<v.pfrom?'Das Ende der Pause liegt vor dem Anfang.':'')
     :k==='events'?(!v.day?'Wähle einen Tag.':v.to&&v.to<v.day?'Der letzte Tag liegt vor dem ersten.':!v.to&&!!v.start!==!!v.end?'Trag Beginn und Ende ein, oder lass beides leer.':!v.to&&v.start&&v.end<=v.start?'Das Ende muss nach dem Beginn liegen.':v.rend&&v.rend<v.day?'Das Ende der Wiederholung liegt vor dem ersten Termin.':'')
