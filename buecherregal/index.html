@@ -96,7 +96,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-with
  <div id="wandkette"></div>
  <div id="hinweis" hidden><p id="hinweisText"></p><button id="hinweisKnopf"></button></div>
  <div id="schrank"><div id="obenauf"></div><div id="korpus"><div id="rueck"></div><div class="wange"></div><div class="wange re"></div><div id="faecher"></div></div><canvas id="ranke" aria-hidden="true"></canvas></div>
- <div id="bretter"><button id="mehrBrett">Brett anbauen</button><button id="wenigerBrett">Leeres Brett abbauen</button></div>
+ <div id="bretter"><button id="mehrBrett">Brett anbauen</button><button id="wenigerBrett">Leeres Brett abbauen</button><button id="widgetKnopf">Bild fürs Widget</button></div>
 </div></main>
 <nav id="leiste">
  <button data-auf="stil"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.3-2.5-.8-1.3 0-2.5 1.5-2.500H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><path d="M7.5 12h.01M9.5 7.800h.01M14.5 7.800h.01"/></svg>Stil</button>
@@ -144,6 +144,7 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font
 .zeile .bild{flex:0 0 34px;height:48px;border-radius:3px;background-size:contain;background-position:center;background-repeat:no-repeat}
 .zeile b{display:block;overflow-wrap:anywhere;line-height:1.25}.zeile small{color:var(--leise);font-size:13px}
 .weg-knopf{color:#c8361f;background:none;font-weight:700}[data-stil=gemuetlich] .weg-knopf,[data-stil=magisch] .weg-knopf{color:#ff9d8a}
+#wBuehne{display:grid;place-items:center;margin:14px 0}#wBild{max-width:100%;max-height:min(44vh,330px);border-radius:26px;box-shadow:0 8px 22px rgba(0,0,0,.45)}#wBild:not([src]){visibility:hidden}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92%;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#17110f;color:#fff;font-size:15px}
 #toast[hidden],#hinweis[hidden]{display:none}#toast button{background:#fff;color:#17110f;font-weight:700}
 </style>
@@ -181,6 +182,13 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font
  <fieldset><legend>So steht sie da</legend><div class="wahl" id="kDreh"></div></fieldset><div class="regler" id="kGroesseFeld"><p><label for="kGroesse">Größe</label><output id="kGroesseAus"></output></p><div><button data-um="kGroesse" data-d="-1" aria-label="Größe kleiner">−</button><input type="range" id="kGroesse" min="0" max="100" step="1"><button data-um="kGroesse" data-d="1" aria-label="Größe größer">+</button></div></div>
  <label class="feld">Notiz<textarea id="kNotiz" rows="2" maxlength="1000"></textarea></label>
  <div class="knopfreihe"><button id="kVor">Nach ganz vorn</button><button class="weg-knopf" id="kWeg">Wegräumen</button></div></dialog>
+<dialog class="blatt" id="dWidget"><div class="kopf"><h2>Bild fürs Widget</h2><button data-zu>Schließen</button></div>
+ <div class="wahl" id="wForm"></div>
+ <div id="wBuehne"><img id="wBild" alt="Vorschau des Widget-Bilds"></div>
+ <fieldset><legend>Welches Brett?</legend><div class="wahl" id="wBrett"></div></fieldset>
+ <fieldset id="wSeiteFeld"><legend>Welcher Ausschnitt?</legend><div class="wahl" id="wSeite"></div></fieldset>
+ <button class="gross haupt" id="wSichern">Bild sichern</button>
+ <p class="leise">Tippe im Teilen-Menü auf „Bild sichern“. Leg das Bild in Fotos in ein eigenes Album und stell dieses Album im Fotos-Widget ein. Wenn sich dein Regal ändert, sichere ein neues Bild und nimm das alte aus dem Album.</p></dialog>
 <dialog class="blatt" id="dDing"><div class="kopf"><h2 id="gKopf">Deko</h2><button data-zu class="haupt">Fertig</button></div>
  <div class="regler" id="gGroesseFeld"><p><label for="gGroesse">Größe</label><output id="gGroesseAus"></output></p><div><button data-um="gGroesse" data-d="-1" aria-label="Größe kleiner">−</button><input type="range" id="gGroesse" min="0" max="100" step="1"><button data-um="gGroesse" data-d="1" aria-label="Größe größer">+</button></div></div>
  <div class="knopfreihe"><button id="gSpiegel">Umdrehen</button><button class="weg-knopf" id="gWeg">Wegräumen</button></div></dialog>
@@ -525,6 +533,55 @@ $('sJa').onclick=()=>{const c=entzerre(S.quelle,S.ecken);if(!c){toast('Die vier 
  if(S.ziel){const i=S.ziel;if(aendern(i,{b,h,seite:S.seite})){delete i.probe;merkeBild(i.id,url);zeichne();merke()}zeigItem(i.id);return}
  if(S.seite==='karte'){const k=karte({b,h}),l=z.items.filter(i=>i.art==='buch').reverse(),o=l.find(i=>i.seite==='vorn')||l[0];merkeBild(k.id,url);legKarte(k,o?.reihe??0,o?o.x+mass(o).b*.55:20,0);zeichne(k.id);merke();hin(k.id);setTimeout(()=>zeigItem(k.id),650);return}
  const i=buch({seite:S.seite,b,h});merkeBild(i.id,url);einraeumen(i);zeichne(i.id);merke();hin(i.id);setTimeout(()=>zeigItem(i.id),650)};
+
+/* ---------- Bild fürs Fotos-Widget: zeichnet das Regal in ein Canvas (Einheiten wie im Regal, Ursprung oben links am Schrank) ---------- */
+const FORM={klein:['Klein',190,190],mittel:['Mittel',404,190],gross:['Groß',404,424]};
+const W={form:'mittel',brett:0,seite:'m',nr:0,datei:null,url:''};
+async function malSzene(g,x0,y0,vb,vh){
+ const l=z.look,e=$('schrank').clientWidth/380,ho=$('obenauf').offsetHeight/e-11,unten=ho+11+z.reihen*169,lade=n=>sprite(n),foto=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
+ const verlauf=(x,y,x2,y2,st)=>{const v=g.createLinearGradient(x,y,x2,y2);st.forEach(([p,c])=>v.addColorStop(p,c));return v},kreis=(x,y,R,st)=>{const v=g.createRadialGradient(x,y,0,x,y,R);st.forEach(([p,c])=>v.addColorStop(p,c));g.fillStyle=v;g.fillRect(x-R,y-R,2*R,2*R)};
+ const schatten=(b,x,y,a)=>{g.shadowColor=`rgba(0,0,0,${a})`;g.shadowBlur=b*masz;g.shadowOffsetX=x*masz;g.shadowOffsetY=y*masz},ohne=()=>{g.shadowColor='transparent';g.shadowBlur=g.shadowOffsetX=g.shadowOffsetY=0},masz=g.canvas.width/vb;
+ const flaecheMalen=async(w,art,x,y,b,h)=>{g.save();g.beginPath();g.rect(x,y,b,h);g.clip();const cover=w==='foto'||w==='sterne'||w==='wald',i=w==='foto'?await foto(bilder['bg-'+art]||''):await lade(w==='holz'?l.holz+'_r':TAPETE[w]?w:'putz');
+  if(i){if(cover){const f=Math.max(b/i.width,h/i.height);g.drawImage(i,x+(b-i.width*f)/2,y,i.width*f,i.height*f)}else{const kb=w==='holz'?b:(TAPETE[w]?330:380)/e,kh=kb*i.height/i.width;for(let yy=y;yy<y+h;yy+=kh)for(let xx=x+(b/2-kb/2)%kb-kb;xx<x+b;xx+=kb)g.drawImage(i,xx,yy,kb+.3,kh+.3)}}
+  if(w[0]==='#'){g.globalCompositeOperation='multiply';g.fillStyle=w;g.fillRect(x,y,b,h)}g.restore()};
+ await flaecheMalen(l.wand,'wand',x0,y0,vb,vh);
+ g.fillStyle=verlauf(0,ho-120,0,unten+60,[[0,'rgba(255,244,220,.12)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.28)']]);g.fillRect(x0,y0,vb,vh);
+ schatten(20,2,12,.5);g.fillStyle='#000';g.fillRect(1,ho+11,378,unten-ho-11);ohne();
+ await flaecheMalen(l.rueck,'rueck',9,ho+11,362,unten-ho-11);
+ const q=await lade(l.holz+'_q'),hoch=await lade(l.holz+'_h'),warm=l.licht==='keine'?'255,240,215,.16':'255,196,110,.34';
+ const brett=(y,k)=>{schatten(4,0,3,.4);const ih=q.height,sh=q.width*11/395;g.drawImage(q,0,(ih-sh)*(k*37%100)/100,q.width,sh,0,y,380,11);ohne();g.fillStyle=verlauf(0,y,0,y+11,[[0,'rgba(255,255,255,.42)'],[.14,'rgba(255,255,255,.06)'],[.6,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.34)']]);g.fillRect(0,y,380,11)};
+ const text=(t,b,h,quer,farbe)=>{const f=getComputedStyle(document.documentElement).getPropertyValue('--titel').replace('var(--font)',getComputedStyle(document.documentElement).getPropertyValue('--font')),gr=quer?13:11.5;g.fillStyle=farbe;g.font=`700 ${gr}px ${f}`;g.textAlign='center';g.textBaseline='middle';
+  if(!quer){g.rotate(Math.PI/2);const max=h*.86-12;let kurz=t;while(kurz.length>1&&g.measureText(kurz===t?t:kurz+'…').width>max)kurz=kurz.slice(0,-1);g.fillText(kurz===t?t:kurz+'…',0,0);return}
+  const z_=[''];for(const w of t.split(' ')){const p=(z_.at(-1)+' '+w).trim();if(g.measureText(p).width<b*.82-10||!z_.at(-1))z_[z_.length-1]=p;else z_.push(w)}z_.forEach((q,n)=>g.fillText(q,0,(n-(z_.length-1)/2)*gr*1.15,b*.8))};
+ const stueck=async(i,boden)=>{const m=mass(i),karteI=i.art==='karte',by=boden-i.y-(karteI?.5:i.reihe<0?0:4),bild=i.art==='deko'?await lade(i.typ):bildVon(i)?await foto(bildVon(i)):null,X=10+i.x;
+  if(!(karteI&&i.y)){g.save();g.translate(X+m.b/2,by+.5);g.scale(m.b*.55/6,.6);kreis(0,0,6,[[0,'rgba(0,0,0,.55)'],[1,'rgba(0,0,0,0)']]);g.restore()}
+  g.save();g.translate(X+m.b/2,by-m.h/2);if(i.spiegel)g.scale(-1,1);else g.rotate((i.art==='buch'?POSEN[i.pose][1]:i.dreh||0)*Math.PI/180);const b=i.b,h=i.h;
+  if(i.art==='deko'){const G=DEKO[i.typ].glut;if(G)kreis(b*(G[0]/100-.5),h*(G[1]/100-.5),G[2]*h/DEKO[i.typ].h/2,i.typ==='kugel'?[[0,'rgba(168,110,255,.45)'],[1,'rgba(168,110,255,0)']]:[[0,'rgba(255,186,88,.5)'],[.55,'rgba(255,160,60,.16)'],[1,'rgba(255,160,60,0)']]);schatten(2.5,2,2,.35);if(bild)g.drawImage(bild,-b/2,-h/2,b,h);ohne();g.restore();return}
+  if(i.status==='lese'&&i.art==='buch'){g.fillStyle='#c9263c';g.fillRect(b*.08,-h/2-6,5,12)}
+  schatten(5,2.5,1.5,.5);g.fillStyle=karteI?'#222':i.farbe;g.beginPath();g.roundRect(-b/2,-h/2,b,h,karteI?2.5:1.5);g.fill();ohne();g.clip();
+  if(bild)g.drawImage(bild,-b/2,-h/2,b,h);
+  else if(!karteI){const f=hellFarbe(i.farbe)?'#3a2418':'#f6dfa8',vorn=i.seite==='vorn';g.strokeStyle=g.fillStyle=f;if(vorn){g.lineWidth=1.2;g.strokeRect(-b*.41,-h*.41,b*.82,h*.82)}else{g.fillRect(-b/2,-h*.43,b,1.6);g.fillRect(-b/2,h*.43-1.6,b,1.6)}g.save();text(i.titel||'Ohne Titel',b,h,vorn,f);g.restore()}
+  if(!karteI){g.fillStyle=i.seite==='vorn'?verlauf(-b/2,0,b/2,0,[[0,'rgba(0,0,0,.3)'],[.035,'rgba(255,255,255,.24)'],[.055,'rgba(0,0,0,.1)'],[.09,'rgba(0,0,0,0)'],[.96,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.18)']]):verlauf(-b/2,0,b/2,0,[[0,'rgba(0,0,0,.36)'],[.17,'rgba(255,255,255,.2)'],[.36,'rgba(255,255,255,.04)'],[.66,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.4)']]);g.fillRect(-b/2,-h/2,b,h)}g.restore()};
+ for(let r=-1;r<z.reihen;r++){const ob=r<0?0:ho+11+r*169,bo=r<0?ho:ob+158;if(bo+90<y0||ob-30>y0+vh)continue;
+  if(r>=0){g.save();g.beginPath();g.rect(9,ob,362,158);g.clip();g.fillStyle=verlauf(0,ob,0,bo,[[0,'rgba(0,0,0,.5)'],[.22,'rgba(0,0,0,.12)'],[.55,'rgba(0,0,0,0)']]);g.fillRect(9,ob,362,158);g.fillStyle=verlauf(9,0,371,0,[[0,'rgba(0,0,0,.42)'],[.11,'rgba(0,0,0,0)'],[.89,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']]);g.fillRect(9,ob,362,158);
+   g.save();g.translate(190,ob+13);g.scale(1.8,1);kreis(0,0,142,[[0,`rgba(${warm})`],[1,`rgba(${warm.replace(/,[^,]*$/,'')},0)`]]);g.restore();
+   g.drawImage(q,0,q.height*.3,q.width,q.width*8/362,9,bo-8,362,8);g.fillStyle=verlauf(0,bo-8,0,bo,[[0,'rgba(0,0,0,.5)'],[1,'rgba(0,0,0,.12)']]);g.fillRect(9,bo-8,362,8);g.restore();
+   for(const x of [0,370]){const sh=hoch.width*158/30;g.drawImage(hoch,hoch.width*(x?.55:.12),(hoch.height-sh)*((r*31%100)/100),hoch.width/3,sh,x,ob,10,158);g.fillStyle=x?verlauf(380,0,370,0,[[0,'rgba(255,255,255,.3)'],[.18,'rgba(0,0,0,0)'],[.7,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']]):verlauf(0,0,10,0,[[0,'rgba(255,255,255,.3)'],[.18,'rgba(0,0,0,0)'],[.7,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']]);g.fillRect(x,ob,10,158)}}
+  for(const i of inReihe(r).sort((a,b)=>a.x-b.x))await stueck(i,bo);for(const i of karten(r))await stueck(i,bo);brett(bo,r+1)}
+ const ketteMalen=async(x1,b,y1)=>{const [,arten,gr,ab]=LICHT[l.licht];if(!arten.length)return;const n=Math.max(2,Math.round(b/92)),sp=b/n,y=x=>{const t=(x%sp)/sp;return 1+44*t*(1-t)};g.strokeStyle='#1d1a17';g.lineWidth=1.3;g.beginPath();g.moveTo(x1,y1+1);for(let x=2;x<b;x+=2)g.lineTo(x1+x,y1+y(x));g.stroke();
+  const zl=Math.round(b/ab);for(let j=0;j<zl;j++){const x=(j+.5)*b/zl,a=arten[j%arten.length],hh=gr/V[a],i=await lade(a);kreis(x1+x,y1+y(x)+hh*.6,gr*1.7,[[0,`rgba(${GLUT[a]},.55)`],[.5,`rgba(${GLUT[a]},.15)`],[1,`rgba(${GLUT[a]},0)`]]);g.save();g.translate(x1+x,y1+y(x)-1.5);g.rotate(((j*37%13)-6)*Math.PI/180);if(i)g.drawImage(i,-gr/2,0,gr,hh);g.restore()}};
+ if(l.wo!=='wand')for(let k=0;k<z.reihen;k++)if(k===0||l.wo!=='regal')await ketteMalen(0,380,ho+k*169+7.7);
+ if(l.wo==='wand'||l.wo==='alle'){const b=$('raum').clientWidth/e;await ketteMalen((380-b)/2,b,-$('schrank').offsetTop/e)}
+ const k=$('ranke');if(k.width)g.drawImage(k,-26,-26,432,k.height/k.width*432)}
+async function widgetBild(){const nr=++W.nr,[,vb,vh]=FORM[W.form],px=W.form==='klein'?1000:1290,c=document.createElement('canvas');c.width=px;c.height=Math.round(px*vh/vb);W.datei=null;$('wSichern').disabled=true;
+ const e=$('schrank').clientWidth/380,ho=$('obenauf').offsetHeight/e-11,ob=ho+11+W.brett*169,oben=W.form==='gross'?ob-11-(W.brett?37:64):ob+79-vh/2,x0=W.form==='klein'?{l:-8,m:95,r:198}[W.seite]:-12,y0=Math.min(oben,ho+11+z.reihen*169+(W.form==='gross'?24:15)-vh);
+ const g=c.getContext('2d'),s=px/vb;g.setTransform(s,0,0,s,-x0*s,-y0*s);await malSzene(g,x0,y0,vb,vh);if(nr!==W.nr)return;
+ const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(nr!==W.nr||!b)return;W.datei=new File([b],`regal-widget-${W.form}.jpg`,{type:'image/jpeg'});if(W.url)URL.revokeObjectURL(W.url);$('wBild').src=W.url=URL.createObjectURL(b);$('wSichern').disabled=false}
+$('widgetKnopf').onclick=()=>{W.brett=Math.min(W.brett,z.reihen-1);knoepfe($('wForm'),Object.fromEntries(Object.entries(FORM).map(([k,v])=>[k,v[0]])),W.form,w=>{W.form=w;$('wSeiteFeld').hidden=w!=='klein';widgetBild()});$('wSeiteFeld').hidden=W.form!=='klein';
+ knoepfe($('wBrett'),Object.fromEntries(Array.from({length:z.reihen},(_,n)=>[n,String(n+1)])),String(W.brett),w=>{W.brett=+w;widgetBild()});knoepfe($('wSeite'),{l:'Links',m:'Mitte',r:'Rechts'},W.seite,w=>{W.seite=w;widgetBild()});auf('dWidget');widgetBild()};
+$('wSichern').onclick=async()=>{const f=W.datei;if(!f)return;try{if(window.claude){if(!laden){toast('Speichern als Datei geht in dieser Ansicht nicht.');return}await laden.save({filename:f.name,data:f});return}
+ if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
+ const a=document.createElement('a');a.href=W.url;a.download=f.name;a.click()}catch{toast('Halte das Bild gedrückt, um es zu sichern.')}};
 
 /* ---------- Sicherung ---------- */
 let laden=null;(async()=>{laden=await window.claude?.use?.('downloads')??null})().catch(()=>{});
