@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de" data-stil="gemuetlich">
+<head>
+<meta charset="utf-8">
+<title>Mein Bücherregal</title>
+<meta name="claude:search" content="Ein digitales Bücherregal fürs Handy. Man fotografiert Buchrücken oder Buchdeckel, schneidet sie zu, stellt sie per Ziehen frei ins Holzregal, legt Charakterkarten davor und dekoriert mit Pflanzen, Kerzen oder Teddy. Holz, Rückwand, Wand, Lichterketten und eine mitwachsende Rankpflanze sind wählbar. Auch: virtual bookshelf, Bücherliste, Lesetagebuch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Bücherregal">
+<meta name="theme-color" content="#3d1f17">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* Jeder Stil ist nur ein Satz Farben; neue Stile hier und in STILE ergänzen. --u = Pixel je Regal-Einheit (Regal ist 360 breit). */
+:root{--u:1px;color-scheme:dark;--font:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;--titel:ui-serif,"New York",Georgia,serif}
+[data-stil=gemuetlich]{--blatt:#3d1f17;--ink:#ffeeda;--leise:#dcb999;--acc:#ffb44d;--accInk:#3a1c08;--feld:#573024}
+[data-stil=hell]{color-scheme:light;--blatt:#ffffff;--ink:#163a37;--leise:#4d6e6a;--acc:#e4573d;--accInk:#ffffff;--feld:#e8f1ef;--titel:var(--font)}
+[data-stil=magisch]{--blatt:#1c1440;--ink:#efe7ff;--leise:#b5a6de;--acc:#f3cd6b;--accInk:#2a1a05;--feld:#30235f}
+[data-stil=bunt]{color-scheme:light;--blatt:#fff8e2;--ink:#3b1552;--leise:#75508a;--acc:#7a35d8;--accInk:#ffffff;--feld:#ffe9ad;--titel:var(--font)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--blatt);color:var(--ink);font:16px/1.45 var(--font);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 14px;background:var(--feld);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within,.item:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.haupt{background:var(--acc);color:var(--accInk);font-weight:700}
+.nurlesen{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#kopfzeile{flex:none;display:flex;align-items:baseline;gap:10px;padding:8px max(16px,calc(50% - 300px));background:var(--blatt);box-shadow:0 3px 12px rgba(0,0,0,.25);z-index:5}
+#name{flex:1;border:0;background:none;font:700 23px/1.2 var(--titel);color:var(--ink);padding:3px 0;border-radius:8px}
+#zahl{font-size:14px;font-weight:600;color:var(--leise);margin:0;white-space:nowrap}
+#szene{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch}
+#raum{position:relative;min-height:100%;padding:16px 0 26px;overflow:hidden}
+#raum::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 420px at 50% 60px,rgba(255,244,220,.22),transparent),linear-gradient(transparent 55%,rgba(0,0,0,.3));pointer-events:none}
+#schrank{position:relative;width:min(95%,600px);margin:0 auto 22px}
+.fach{position:relative;margin:0 calc(var(--u)*10);height:calc(var(--u)*158);touch-action:pan-y}
+.fach.oben{height:calc(var(--u)*var(--ho,70))}
+#korpus{position:relative;box-shadow:0 22px 30px rgba(0,0,0,.42),0 5px 10px rgba(0,0,0,.35)}
+#rueck{position:absolute;inset:0 calc(var(--u)*9)}
+.wange{position:absolute;top:0;bottom:0;width:calc(var(--u)*10);z-index:1;background-size:300% auto}
+.wange::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.3),transparent 18%,transparent 70%,rgba(0,0,0,.42))}
+.wange.re{right:0}.wange.re::after{transform:scaleX(-1)}
+.innenlicht{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.12) 22%,transparent 55%),linear-gradient(90deg,rgba(0,0,0,.42),transparent 11%,transparent 89%,rgba(0,0,0,.42)),radial-gradient(70% 90% at 50% 8%,var(--warm,transparent),transparent)}
+.boden{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*8);background-size:100% auto;pointer-events:none}
+.boden::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.12))}
+.brett{position:relative;height:calc(var(--u)*11);background-size:104% auto;z-index:2;border-radius:2px;box-shadow:0 4px 6px rgba(0,0,0,.3)}
+.brett::after{content:"";position:absolute;inset:0;border-radius:2px;background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.06) 14%,transparent 60%,rgba(0,0,0,.34))}
+.fach.oben .boden{display:none}
+.fach.ziel::after{content:"";position:absolute;inset:2px;border:3px solid var(--acc);border-radius:6px;pointer-events:none}
+.item{position:absolute;margin-bottom:calc(var(--u)*4);cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;border-radius:3px;transition:left .22s,bottom .22s}
+.oben .item{margin-bottom:0}
+.item::before{content:"";position:absolute;left:-3%;right:-7%;bottom:calc(var(--u)*-2.5);height:calc(var(--u)*7);background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+.item.karte{margin-bottom:calc(var(--u)*.5);z-index:3}.item.karte.steckt::before{display:none}
+.glut{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,186,88,.5),rgba(255,160,60,.16) 55%,transparent)}
+.glut.lila{background:radial-gradient(closest-side,rgba(168,110,255,.45),transparent)}
+.item.weg{opacity:.18}
+.item.neu{animation:rein .5s cubic-bezier(.3,1.5,.6,1)}
+.item.zeig{animation:zeig 1.1s 2}
+@keyframes rein{from{transform:translateY(-60px);opacity:0}}
+@keyframes zeig{50%{transform:translateY(-9px);filter:brightness(1.35)}}
+.innen{position:absolute;pointer-events:none}
+.innen img{display:block;width:100%;height:100%;filter:drop-shadow(2px 2px 2px rgba(0,0,0,.32));pointer-events:none;-webkit-user-drag:none}
+.buch{width:100%;height:100%;border-radius:2px 2px 1px 1px;overflow:hidden;position:relative;box-shadow:3px 1px 5px rgba(0,0,0,.5);background-size:100% 100%}
+.buch::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.36),rgba(255,255,255,.2) 17%,rgba(255,255,255,.04) 36%,transparent 66%,rgba(0,0,0,.4)),linear-gradient(rgba(255,255,255,.22),transparent 2.5%)}
+.leinen{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 2px)}
+.vorn::after{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.24) 3.5%,rgba(0,0,0,.1) 5.5%,transparent 9%,transparent 96%,rgba(0,0,0,.18))}
+.bild-karte{width:100%;height:100%;border-radius:calc(var(--u)*2.5);background-size:100% 100%;box-shadow:2px 2px 5px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.5)}
+.lesezeichen{position:absolute;left:58%;top:calc(var(--u)*-6);width:calc(var(--u)*5);height:calc(var(--u)*17);background:linear-gradient(90deg,#b3182b,#e5475a 45%,#a5152a);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);z-index:1}
+.kette{position:absolute;left:0;right:0;pointer-events:none;z-index:4}
+.kette svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kette i{position:absolute;background-size:100% 100%;transform-origin:50% 0}
+.kette b{position:absolute;border-radius:50%}
+.gl{position:absolute;inset:0;animation:glimm 2.6s ease-in-out infinite alternate;will-change:opacity}.gl+.gl{animation-delay:-2.6s}
+@keyframes glimm{from{opacity:.5}to{opacity:1}}
+#ranke{position:absolute;pointer-events:none;z-index:4}
+.schrift{position:absolute;inset:7% 0;display:flex;align-items:center;justify-content:space-between;writing-mode:vertical-rl;white-space:nowrap;font:700 calc(var(--u)*11.5)/1 var(--titel);color:var(--s);padding:calc(var(--u)*5) 0;border-block:0;box-shadow:inset 0 calc(var(--u)*1.6) var(--s),inset 0 calc(var(--u)*-1.6) var(--s)}
+.vorn .schrift{writing-mode:horizontal-tb;inset:9% 9%;white-space:normal;text-align:center;font-size:calc(var(--u)*13);line-height:1.15;box-shadow:inset 0 0 0 calc(var(--u)*1.2) var(--s);padding:calc(var(--u)*5)}
+.schrift span{overflow:hidden;text-overflow:ellipsis;margin:auto}
+#flug{position:fixed;z-index:50;pointer-events:none;filter:drop-shadow(0 14px 12px rgba(0,0,0,.45));cursor:grabbing}
+#hinweis{position:relative;width:min(94%,620px);margin:0 auto 12px;padding:10px 14px;border-radius:14px;background:var(--blatt);display:flex;gap:10px;align-items:center;font-size:14px;z-index:6}
+#hinweis p{margin:0;flex:1}
+#bretter{position:relative;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#bretter button{background:var(--blatt)}
+#leiste{flex:none;display:grid;grid-template-columns:repeat(2,1fr) 1.5fr repeat(2,1fr);gap:6px;padding:8px max(10px,calc(50% - 310px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--blatt);box-shadow:0 -4px 14px rgba(0,0,0,.2);z-index:4}
+#leiste button{padding:4px 2px;font-size:13px;font-weight:600;background:none;display:grid;justify-items:center;gap:1px;line-height:1.2}
+#leiste .haupt{background:var(--acc)}
+#leiste svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<header id="kopfzeile"><input id="name" aria-label="Name des Regals" maxlength="24" autocomplete="off"><p id="zahl"></p></header>
+<main id="szene"><div id="raum">
+ <div id="wandkette"></div>
+ <div id="hinweis" hidden><p id="hinweisText"></p><button id="hinweisKnopf"></button></div>
+ <div id="schrank"><div id="obenauf"></div><div id="korpus"><div id="rueck"></div><div class="wange"></div><div class="wange re"></div><div id="faecher"></div></div><canvas id="ranke" aria-hidden="true"></canvas></div>
+ <div id="bretter"><button id="mehrBrett">Brett anbauen</button><button id="wenigerBrett">Leeres Brett abbauen</button></div>
+</div></main>
+<nav id="leiste">
+ <button data-auf="stil"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.3-2.5-.8-1.3 0-2.5 1.5-2.500H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><path d="M7.5 12h.01M9.5 7.800h.01M14.5 7.800h.01"/></svg>Stil</button>
+ <button data-auf="deko"><svg viewBox="0 0 24 24"><path d="M7 14h10l-1.5 7h-7zM12 14V8M12 9c0-4-3-5-6-5 0 4 2 6 6 5zM12 11c0-3 2-5 6-5 0 4-2 6-6 5z"/></svg>Deko</button>
+ <button data-auf="neu" class="haupt"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Buch</button>
+ <button data-auf="liste"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Liste</button>
+ <button data-auf="sicher"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Sichern</button>
+</nav>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--blatt)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.blatt{width:min(100%,620px);max-width:none;max-height:86%;margin:auto auto 0;border-radius:24px 24px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.blatt[open]{animation:hoch .25s ease-out}@keyframes hoch{from{transform:translateY(40px);opacity:.4}}
+.kopf{display:flex;align-items:center;gap:10px;margin-bottom:12px}.kopf h2{flex:1;overflow-wrap:anywhere;margin:0;font:700 23px/1.15 var(--titel)}
+.blatt p{margin:0 0 12px}.leise{color:var(--leise);font-size:14px}
+.gitter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gitter button{display:grid;justify-items:center;align-content:end;gap:6px;height:124px;padding:8px 2px;font-size:14px;font-weight:600}
+.gitter img{height:80px;max-width:92%;object-fit:contain}
+.gitter h3{grid-column:1/-1;margin:8px 0 0;font:700 17px/1.2 var(--titel)}
+.kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kacheln.zwei{grid-template-columns:1fr 1fr}
+.kacheln>*{position:relative;display:block;padding:0;overflow:hidden;border:3px solid transparent;border-radius:14px;background:var(--feld);font-size:14px;font-weight:600;text-align:center;cursor:pointer}
+.kacheln [aria-pressed=true]{border-color:var(--acc)}
+.kacheln span{display:block;padding:7px 4px}.muster{display:block;height:74px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.zwei .muster{height:96px}.muster img{position:absolute;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.4))}
+.muster u{position:absolute;left:0;right:0;bottom:0;height:12px;background-size:cover}.muster em{position:absolute;bottom:12px;width:11px;border-radius:2px 2px 0 0;box-shadow:inset -3px 0 3px rgba(0,0,0,.3)}
+#reiter{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 14px;padding:3px 18px}#reiter button{flex:none;font-size:15px}#reiter [aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:700}
+.regler{margin-bottom:12px;font-size:14px;font-weight:600}.regler>div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.regler p{display:flex;justify-content:space-between;margin:0 0 4px}.regler output{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.regler input{width:100%;height:44px;accent-color:var(--acc)}.regler button{padding:0;font-size:22px;line-height:1}
+.seiten{display:flex;align-items:center;gap:8px;font-size:16px}.seiten input{width:5.2em;min-height:44px;border:0;border-radius:12px;background:var(--feld);text-align:center;font-size:17px}
+#bProzent{margin-left:auto;font:700 25px/1 var(--titel)}
+.balken{height:14px;border-radius:7px;background:var(--feld);overflow:hidden;margin:10px 0}.balken i{display:block;height:100%;border-radius:7px;background:var(--acc);transition:width .4s}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:8px}.knopfreihe>*{flex:1 1 auto}
+.gross{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:16px;margin-bottom:10px;font-size:17px;cursor:pointer;text-align:center;padding:8px 14px}
+.feld{display:flow-root;margin-bottom:12px;font-size:14px;font-weight:600}
+.feld input:not([type=range]),.feld textarea,#suche{display:block;width:100%;margin-top:4px;min-height:44px;padding:9px 12px;border:0;border-radius:12px;background:var(--feld);font-size:16px;font-weight:400}
+.feld input[type=range]{display:block;width:100%;height:44px;accent-color:var(--acc)}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font-weight:600;margin-bottom:5px}
+.wahl{display:flex;flex-wrap:wrap;gap:6px}.wahl button{flex:1 1 auto;padding:6px 10px;font-size:14px}.wahl button[aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:700}
+.sterne button{flex:0 0 44px;padding:0;font-size:29px;line-height:1;background:none;color:var(--leise)}.sterne button[aria-pressed]{background:none;color:var(--leise)}.sterne button.an[aria-pressed]{color:var(--acc)}[data-stil=hell] .sterne button.an[aria-pressed]{color:#d9820b}
+.farben button{flex:0 0 44px;border:3px solid transparent}.farben button[aria-pressed=true]{border-color:var(--ink)}
+#bVorschau{float:right;max-width:34%;max-height:150px;margin:0 0 12px 14px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.zeile{display:flex;width:100%;gap:12px;align-items:center;text-align:left;margin-bottom:8px}
+.zeile .bild{flex:0 0 34px;height:48px;border-radius:3px;background-size:contain;background-position:center;background-repeat:no-repeat}
+.zeile b{display:block;overflow-wrap:anywhere;line-height:1.25}.zeile small{color:var(--leise);font-size:13px}
+.weg-knopf{color:#c8361f;background:none;font-weight:700}[data-stil=gemuetlich] .weg-knopf,[data-stil=magisch] .weg-knopf{color:#ff9d8a}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92%;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:#17110f;color:#fff;font-size:15px}
+#toast[hidden],#hinweis[hidden]{display:none}#toast button{background:#fff;color:#17110f;font-weight:700}
+</style>
+<dialog class="blatt" id="dNeu"><div class="kopf"><h2>Was kommt dazu?</h2><button data-zu>Schließen</button></div>
+ <p class="leise">Fotografiere den Buchrücken oder die Vorderseite. Zuschneiden kommt danach, es darf also ruhig etwas drumherum zu sehen sein.</p>
+ <label class="gross haupt">Foto machen oder auswählen<input type="file" id="foto" accept="image/*" class="nurlesen"></label>
+ <button class="gross" id="ohneFoto">Ohne Foto eintragen</button>
+ <p class="leise" style="margin-top:10px">Charakterkarten stehen vor den Büchern. Du kannst sie überall hinschieben.</p>
+ <label class="gross" style="background:var(--feld)">Charakterkarte fotografieren<input type="file" id="fotoKarte" accept="image/*" class="nurlesen"></label></dialog>
+<dialog class="blatt" id="dDeko"><div class="kopf"><h2>Etwas dazustellen</h2><button data-zu>Schließen</button></div><div class="gitter" id="dekoWahl"></div></dialog>
+<dialog class="blatt" id="dStil"><div class="kopf"><h2>Dein Regal gestalten</h2><button data-zu>Schließen</button></div><div id="reiter"></div><p class="leise" id="stilText"></p><div class="wahl" id="stilZusatz" style="margin-bottom:12px"></div><div class="kacheln" id="stilWahl"></div></dialog>
+<dialog class="blatt" id="dListe"><div class="kopf"><h2>Alle Bücher</h2><button data-zu>Schließen</button></div>
+ <input id="suche" type="search" placeholder="Titel oder Autor suchen" aria-label="Titel oder Autor suchen" autocomplete="off">
+ <div class="wahl" id="filter" style="margin:10px 0"></div><div id="treffer"></div></dialog>
+<dialog class="blatt" id="dSicher"><div class="kopf"><h2>Regal sichern</h2><button data-zu>Schließen</button></div>
+ <p>Dein Regal ist nur auf diesem Gerät gespeichert. Mit einer Sicherung kannst du es auf ein neues Handy mitnehmen.</p>
+ <button class="gross haupt" id="export">Sicherung speichern</button>
+ <label class="gross" style="background:var(--feld)">Sicherung laden<input type="file" id="import" accept=".json,application/json" class="nurlesen"></label>
+ <div id="importFrage" hidden><p id="importText"></p><div class="knopfreihe"><button id="importNein">Abbrechen</button><button class="haupt" id="importJa">Ersetzen</button></div></div></dialog>
+<dialog class="blatt" id="dBuch"><div class="kopf"><h2 id="bKopf">Buch</h2><button data-zu class="haupt">Fertig</button></div>
+ <img id="bVorschau" alt="Foto des Buchs">
+ <label class="feld">Titel<input id="bTitel" maxlength="120" autocomplete="off"></label>
+ <label class="feld">Autorin oder Autor<input id="bAutor" maxlength="120" autocomplete="off"></label>
+ <fieldset style="clear:both"><legend>Lesestand</legend><div class="wahl" id="bStatus"></div></fieldset>
+ <fieldset id="bLesen"><legend>Wie weit bist du?</legend><div class="seiten">Seite <input id="bSeiteJetzt" inputmode="numeric" maxlength="5" aria-label="Aktuelle Seite" autocomplete="off"> von <input id="bSeiten" inputmode="numeric" maxlength="5" aria-label="Seiten insgesamt" autocomplete="off"><span id="bProzent"></span></div><div class="balken"><i id="bBalken"></i></div><button class="haupt" id="bFertig" hidden>Fertig gelesen!</button></fieldset>
+ <fieldset><legend>Bewertung</legend><div class="wahl sterne" id="bSterne"></div></fieldset>
+ <fieldset id="bFarbFeld"><legend>Farbe</legend><div class="wahl farben" id="bFarbe"></div></fieldset>
+ <fieldset><legend>So steht es im Regal</legend><div class="wahl" id="bPose"></div></fieldset>
+ <fieldset id="bSeitenFeld"><legend>Zu sehen ist</legend><div class="wahl" id="bSeite"></div></fieldset><div class="regler" id="bGroesseFeld"><p><label for="bGroesse">Größe</label><output id="bGroesseAus"></output></p><div><button data-um="bGroesse" data-d="-1" aria-label="Größe kleiner">−</button><input type="range" id="bGroesse" min="0" max="100" step="1"><button data-um="bGroesse" data-d="1" aria-label="Größe größer">+</button></div></div><div class="regler" id="bDickeFeld"><p><label for="bDicke">Dicke</label><output id="bDickeAus"></output></p><div><button data-um="bDicke" data-d="-1" aria-label="Dicke kleiner">−</button><input type="range" id="bDicke" min="0" max="100" step="1"><button data-um="bDicke" data-d="1" aria-label="Dicke größer">+</button></div></div>
+ <label class="feld">Notiz<textarea id="bNotiz" rows="3" maxlength="2000"></textarea></label>
+ <div class="knopfreihe"><label class="gross" style="background:var(--feld);width:auto;min-height:44px;font-size:16px;margin:0">Neues Foto<input type="file" id="fotoNeu" accept="image/*" class="nurlesen"></label><button class="weg-knopf" id="bWeg">Aus dem Regal nehmen</button></div></dialog>
+<dialog class="blatt" id="dKarte"><div class="kopf"><h2 id="kKopf">Charakterkarte</h2><button data-zu class="haupt">Fertig</button></div>
+ <img id="kVorschau" alt="Foto der Karte" style="display:block;max-width:60%;max-height:240px;margin:0 auto 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)">
+ <label class="feld">Wer ist das?<input id="kName" maxlength="80" autocomplete="off"></label>
+ <fieldset><legend>So steht sie da</legend><div class="wahl" id="kDreh"></div></fieldset><div class="regler" id="kGroesseFeld"><p><label for="kGroesse">Größe</label><output id="kGroesseAus"></output></p><div><button data-um="kGroesse" data-d="-1" aria-label="Größe kleiner">−</button><input type="range" id="kGroesse" min="0" max="100" step="1"><button data-um="kGroesse" data-d="1" aria-label="Größe größer">+</button></div></div>
+ <label class="feld">Notiz<textarea id="kNotiz" rows="2" maxlength="1000"></textarea></label>
+ <div class="knopfreihe"><button id="kVor">Nach ganz vorn</button><button class="weg-knopf" id="kWeg">Wegräumen</button></div></dialog>
+<dialog class="blatt" id="dDing"><div class="kopf"><h2 id="gKopf">Deko</h2><button data-zu class="haupt">Fertig</button></div>
+ <div class="regler" id="gGroesseFeld"><p><label for="gGroesse">Größe</label><output id="gGroesseAus"></output></p><div><button data-um="gGroesse" data-d="-1" aria-label="Größe kleiner">−</button><input type="range" id="gGroesse" min="0" max="100" step="1"><button data-um="gGroesse" data-d="1" aria-label="Größe größer">+</button></div></div>
+ <div class="knopfreihe"><button id="gSpiegel">Umdrehen</button><button class="weg-knopf" id="gWeg">Wegräumen</button></div></dialog>
+
+<style>
+#dSchnitt{width:100%;height:100%;max-width:none;max-height:none;background:#14100f;color:#fff;overflow:hidden}
+#dSchnitt[open]{display:flex;flex-direction:column}
+#dSchnitt button{background:#3a322f;color:#fff}#dSchnitt .haupt,#dSchnitt button[aria-pressed=true]{background:#ffb44d;color:#2b1503;font-weight:700}
+#dSchnitt header,#dSchnitt footer{flex:none;padding:12px 16px;width:min(100%,620px);margin:0 auto}
+#dSchnitt header p{margin:0 0 8px;font-size:15px}
+#buehne{flex:1;position:relative;touch-action:none;margin:0 16px}
+#buehne canvas{position:absolute}
+#rahmen{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rahmen polygon{fill:rgba(255,180,77,.13);stroke:#ffb44d;stroke-width:2.5}
+#rahmen .griff{fill:#ffb44d;stroke:#fff;stroke-width:3}#rahmen .treff{fill:transparent;cursor:move}
+#lupe{position:absolute;width:112px;height:112px;border-radius:50%;border:3px solid #fff;pointer-events:none;z-index:2;background:#000}
+#lupe[hidden]{display:none}
+</style>
+<dialog id="dSchnitt">
+ <header><p>Zieh die vier Punkte auf die Ecken. Schiefe Fotos werden gerade gezogen.</p><div class="wahl"><button id="sKarte">Karte</button><button id="sRuecken">Buchrücken</button><button id="sVorn">Vorderseite</button><button id="sDrehen">Foto drehen</button></div></header>
+ <div id="buehne"><canvas id="sBild"></canvas><svg id="rahmen"></svg><canvas id="lupe" width="224" height="224" hidden></canvas></div>
+ <footer class="knopfreihe"><button id="sNein">Abbrechen</button><button class="haupt" id="sJa">Ins Regal stellen</button></footer>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), B=360, H=158;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const klemm=(v,a,b)=>Math.min(b,Math.max(a,v));
+const STILE={gemuetlich:'Gemütlich',hell:'Hell und schlicht',magisch:'Dunkel und magisch',bunt:'Bunt und verspielt'};
+const VORLAGE={gemuetlich:{holz:'eiche',rueck:'holz',wand:'#8a4a35',licht:'warm',wo:'regal'},hell:{holz:'weiss',rueck:'#cfdfda',wand:'#a9cdc6',licht:'keine',wo:'regal'},magisch:{holz:'nuss',rueck:'sterne',wand:'zauber',licht:'stern',wo:'bretter'},bunt:{holz:'rosa',rueck:'#4cc4cb',wand:'#ffd04a',licht:'lampion',wo:'wand'}};
+const HOLZ={eiche:'Eiche',nuss:'Nussbaum',kiefer:'Kiefer',kirsche:'Kirsche',weiss:'Weiß',schwarz:'Schwarz',lila:'Lila',rosa:'Rosa'};
+const TAPETE={ziegel:'Ziegel',sterne:'Sternenhimmel',wald:'Nebelwald',blumen:'Rosen',zauber:'Zauberblüten'};
+const WANDFARBE=['#f0ebe2','#e8c9a8','#8a4a35','#c96f5a','#f1b7bd','#ffd04a','#a9cdc6','#4cc4cb','#5d8a66','#4a6d92','#5a4690','#2c2a3a'];
+const LICHT={keine:['Keine',[]],warm:['Warmweiß',['l_warm'],12,26],bunt:['Bunt',['l_rot','l_gelb','l_blau','l_pink','l_gruen'],8,24],stern:['Sterne',['l_stern'],16,34],lampion:['Lampions',['l_lamp1','l_lamp2','l_lamp3'],21,46]};
+const GLUT={l_warm:'255,190,95',l_rot:'255,70,50',l_gelb:'255,190,60',l_blau:'80,120,255',l_pink:'255,90,170',l_gruen:'80,230,120',l_stern:'255,200,110',l_lamp1:'255,110,60',l_lamp2:'255,180,80',l_lamp3:'255,110,160'};
+const WO={regal:'Oben am Regal',bretter:'An jedem Brett',wand:'An der Wand',alle:'Überall'};
+const RANKE={keine:['Keine'],efeu:['Efeu',['r_efeu1','r_efeu2','r_efeu3'],[],20],rosen:['Kletterrosen',['r_rosblatt'],['r_rose1','r_rose2'],27,24,5],wein:['Herbstlaub',['r_wein1','r_wein2','r_wein3'],[],23],kirsche:['Kirschblüten',['r_kirschblatt'],['r_kirsch1','r_kirsch2'],15,23,2],glyzinie:['Blauregen',['r_glyzblatt'],['r_glyz1'],27,38,4],zauber:['Zauberranke',['r_zauber1','r_zauber2'],['r_zauber3'],20,22,4]};
+const STATUS={gelesen:'Gelesen',lese:'Lese ich gerade',will:'Will ich lesen'};
+const POSEN={gerade:['Gerade',0],links:['Lehnt links',-9],rechts:['Lehnt rechts',9],liegt:['Liegt',-90],liegt2:['Liegt andersrum',90]};
+const FARBEN=['#b83a3a','#e08a2c','#e9c34f','#4f8a5b','#2f7f8f','#34508f','#7a4a9c','#d76f94','#3a3038','#efe3cd'];
+const istFlach=i=>i.art==='buch'&&(i.pose==='liegt'||i.pose==='liegt2');
+
+/* ---------- Deko: gerenderte Bilder in bilder/, Maße in Regal-Einheiten, glut = [x%, y%, Durchmesser] ---------- */
+const DEKO={'monstera':{t:"Monstera",b:88.9,h:114,g:'Pflanzen'},
+ 'ficus':{t:"Gummibaum",b:56.3,h:124,g:'Pflanzen'},
+ 'efeu':{t:"Hängepflanze",b:72.4,h:90,g:'Pflanzen'},
+ 'farn':{t:"Farn",b:119.5,h:62,g:'Pflanzen'},
+ 'sansevieria':{t:"Bogenhanf",b:37.4,h:102,g:'Pflanzen'},
+ 'kaktus':{t:"Kaktus",b:44.1,h:78,g:'Pflanzen'},
+ 'sukkulente':{t:"Sukkulente",b:44.6,h:46,g:'Pflanzen'},
+ 'rosen':{t:"Rosen",b:59.4,h:98,g:'Pflanzen'},
+ 'lavendel':{t:"Lavendel",b:47.6,h:94,g:'Pflanzen'},
+ 'kerze':{t:"Kerzen",b:47.6,h:66,g:'Licht',glut:[50, 12, 120]},
+ 'leuchter':{t:"Kerzenhalter",b:32.0,h:92,g:'Licht',glut:[50, 5, 110]},
+ 'laterne':{t:"Laterne",b:39.6,h:98,g:'Licht',glut:[50, 56, 90]},
+ 'lampe':{t:"Tischlampe",b:68.2,h:114,g:'Licht',glut:[50, 28, 170]},
+ 'pilz':{t:"Pilzlampe",b:58.1,h:68,g:'Licht',glut:[50, 32, 120]},
+ 'teddy':{t:"Teddy",b:56.2,h:84,g:'Schönes'},
+ 'katze':{t:"Katze",b:65.3,h:84,g:'Schönes'},
+ 'kugel':{t:"Zauberkugel",b:49.9,h:66,g:'Schönes',glut:[50, 40, 110]},
+ 'mond':{t:"Mond",b:42.1,h:74,g:'Schönes'},
+ 'amethyst':{t:"Kristall",b:59.1,h:42,g:'Schönes'},
+ 'globus':{t:"Globus",b:60.1,h:86,g:'Schönes'},
+ 'sanduhr':{t:"Sanduhr",b:35.7,h:68,g:'Schönes'},
+ 'wecker':{t:"Wecker",b:41.5,h:60,g:'Schönes'},
+ 'kamera':{t:"Kamera",b:60.7,h:44,g:'Schönes'},
+ 'tasse':{t:"Teetasse",b:63.5,h:38,g:'Schönes'},
+ 'kuerbis':{t:"Kürbis",b:60.0,h:50,g:'Schönes'}};
+const V={"l_blau": 0.487, "l_gelb": 0.487, "l_gruen": 0.487, "l_lamp1": 0.973, "l_lamp2": 0.973, "l_lamp3": 0.973, "l_pink": 0.487, "l_rot": 0.487, "l_stern": 0.92, "l_warm": 0.7, "r_efeu1": 0.973, "r_efeu2": 0.927, "r_efeu3": 1.007, "r_glyz1": 0.518, "r_glyzblatt": 0.607, "r_kirsch1": 1.0, "r_kirsch2": 0.86, "r_kirschblatt": 0.607, "r_rosblatt": 0.76, "r_rose1": 0.967, "r_rose2": 0.933, "r_wein1": 1.154, "r_wein2": 1.154, "r_wein3": 1.145, "r_zauber1": 0.767, "r_zauber2": 0.633, "r_zauber3": 0.927}; // Seitenverhältnis Breite/Höhe
+const pfad=n=>`bilder/${n}.webp`, bildVon=i=>bilder[i.id]||(i.demo?pfad('karte'):'');
+const dMin=t=>DEKO[t].h*.5, dMax=t=>Math.min(150,DEKO[t].h*1.7);
+
+/* ---------- Speicher: alles in IndexedDB auf diesem Gerät ---------- */
+let db=null; const bilder={};
+const oeffne=()=>new Promise((ok,no)=>{const r=indexedDB.open('buecherregal',1);r.onupgradeneeded=()=>{r.result.createObjectStore('daten');r.result.createObjectStore('bilder')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(name,f)=>new Promise((ok,no)=>{const t=db.transaction(name,'readwrite'),r=f(t.objectStore(name));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
+const speicherFehler=()=>zeigHinweis('Speichern hat nicht geklappt. Mach am besten gleich eine Sicherung.','Sichern',()=>auf('dSicher'));
+const merke=()=>{if(db)tx('daten',s=>s.put(structuredClone(z),'regal')).catch(speicherFehler)};
+const merkeBild=(id,url)=>{bilder[id]=url;return db?tx('bilder',s=>s.put(url,id)).catch(speicherFehler):null};
+
+let nr=0; const neueId=()=>Date.now().toString(36)+(nr++).toString(36)+Math.random().toString(36).slice(2,6);
+const buch=(o)=>({id:neueId(),art:'buch',seite:'ruecken',titel:'',autor:'',status:'gelesen',sterne:0,notiz:'',seite1:0,seiten:0,pose:'gerade',farbe:FARBEN[Math.floor(Math.random()*FARBEN.length)],b:28,h:124,reihe:0,x:0,y:0,...o});
+const ding=(t,o)=>({id:neueId(),art:'deko',typ:t,b:DEKO[t].b,h:DEKO[t].h,spiegel:false,reihe:0,x:0,y:0,...o});
+const karte=o=>({id:neueId(),art:'karte',titel:'',notiz:'',dreh:0,b:46,h:66,reihe:0,x:0,y:0,...o});
+function beispiel(){
+ const p=[['Der Mond im Glas',0,30,132],['Sieben Türen',5,24,120],['Kapitän Nebel',4,34,138],['Haselnusswinter',1,26,126]].map(([t,f,b,h],i)=>buch({titel:t,farbe:FARBEN[f],b,h,x:8+[0,30,54,88][i],sterne:[5,4,0,3][i],status:i===2?'lese':'gelesen',seite1:i===2?126:0,seiten:i===2?300:0,probe:1}));
+ return{v:2,name:'Mein Bücherregal',stil:'gemuetlich',look:{...VORLAGE.gemuetlich,ranke:'efeu'},reihen:3,items:[
+  ding('efeu',{reihe:-1,x:250,probe:1}),ding('laterne',{reihe:-1,x:24,h:78,b:78*DEKO.laterne.b/98,probe:1}),...p,
+  buch({titel:'Die Uhrmacherin',farbe:FARBEN[6],b:28,h:128,x:122,pose:'links',probe:1}),
+  buch({titel:'Das Haus der leisen Sterne',farbe:'#34508f',seite:'vorn',b:88,h:132,x:178,probe:1}),karte({titel:'Beispielkarte',demo:1,x:240,dreh:4,probe:1}),
+  ding('kaktus',{x:300,probe:1}),
+  buch({titel:'Atlas der Inseln',farbe:FARBEN[3],b:30,h:136,x:12,reihe:1,pose:'liegt',probe:1}),
+  buch({titel:'Nachtzug',farbe:FARBEN[7],b:24,h:118,x:20,reihe:1,y:30,pose:'liegt',probe:1}),
+  ding('tasse',{x:48,reihe:1,y:54,probe:1}),ding('teddy',{x:160,reihe:1,probe:1}),
+  buch({titel:'Fuchsfeuer',farbe:FARBEN[2],b:26,h:122,x:240,reihe:1,status:'will',probe:1}),
+  buch({titel:'Salz und Sterne',farbe:FARBEN[5],b:32,h:134,x:266,reihe:1,status:'will',probe:1}),
+  ding('monstera',{x:20,reihe:2,probe:1}),ding('kerze',{x:150,reihe:2,probe:1}),ding('globus',{x:240,reihe:2,probe:1})]};
+}
+function aufV2(a){ // Regale aus der ersten Version übernehmen
+ if(a.v>=2)return a;a.v=2;a.look={...VORLAGE[a.stil]||VORLAGE.gemuetlich,ranke:'efeu'};
+ for(const i of a.items)if(i.art==='deko'){const f=(i.g||100)/100,d=DEKO[i.typ];i.h=d.h*f;i.b=d.b*f;delete i.g}else{i.seite1??=0;i.seiten??=0}
+ return a}
+let z;
+
+/* ---------- Regalphysik: x/y in Einheiten, y = Höhe über dem Brett ---------- */
+function mass(i){if(i.art==='karte')return{b:i.b,h:i.h};const w=(i.art==='buch'?POSEN[i.pose][1]:0)*Math.PI/180,c=Math.abs(Math.cos(w)),s=Math.abs(Math.sin(w));return{b:i.b*c+i.h*s,h:i.h*c+i.b*s}}
+const inReihe=(r,ohne)=>z.items.filter(i=>i.reihe===r&&i!==ohne&&i.art!=='karte'), karten=r=>z.items.filter(i=>i.art==='karte'&&(r===undefined||i.reihe===r));
+const ueber=(x,b,o)=>x<o.x+mass(o).b-.5&&x+b>o.x+.5;
+function hoeheBei(i,r,x){const m=mass(i);if(x<-.01||x+m.b>B+.01)return -1;let y=0;for(const o of inReihe(r,i))if(ueber(x,m.b,o)){if(!istFlach(o))return -1;y=Math.max(y,o.y+mass(o).h)}return y+m.h<=H?y:-1}
+function setzen(r){const fertig=[];for(const i of inReihe(r).sort((a,b)=>a.y-b.y)){const m=mass(i);i.y=0;for(const o of fertig)if(ueber(i.x,m.b,o))i.y=Math.max(i.y,o.y+mass(o).h);fertig.push(i)}}
+function schieben(i,r,x){
+ const m=mass(i),andere=inReihe(r,i),gr=andere.filter(o=>o.y<.5).map(o=>({x0:o.x,x1:o.x+mass(o).b,t:[o]}));
+ for(const o of andere.filter(o=>o.y>=.5)){const g=gr.find(g=>ueber(o.x,mass(o).b,g.t[0]));if(!g)return false;g.t.push(o);g.x0=Math.min(g.x0,o.x);g.x1=Math.max(g.x1,o.x+mass(o).b)}
+ const k=[...gr.map(g=>({p:g.x0,w:g.x1-g.x0,g})),{p:klemm(x,0,B-m.b),w:m.b}].sort((a,b)=>a.p+a.w/2-b.p-b.w/2);
+ for(let n=0;n<k.length;n++)k[n].p=Math.max(k[n].p,n?k[n-1].p+k[n-1].w:0);
+ for(let n=k.length-1,e=B;n>=0;n--){k[n].p=Math.min(k[n].p,e-k[n].w);e=k[n].p}
+ if(k[0].p<-.01)return false;
+ for(const q of k)if(q.g){const d=q.p-q.g.x0;q.g.t.forEach(o=>o.x+=d)}else{i.x=q.p;i.y=0}
+ i.reihe=r;return true}
+/* Karten: frei vor allem anderen; sie gehören zu dem Stück, vor dem sie stehen, und wandern mit ihm mit */
+function dahinter(k){const m=k.x+k.b/2;return inReihe(k.reihe).filter(o=>m>o.x&&m<o.x+mass(o).b&&o.y+mass(o).h>k.y).sort((a,b)=>(b.seite==='vorn')-(a.seite==='vorn')||b.y-a.y)[0]}
+function legKarte(k,r,x,y){k.reihe=r;k.x=klemm(x,0,B-k.b);k.y=y<9?0:klemm(y,0,H-k.h);if(k.y&&!dahinter(k))k.y=0;z.items=z.items.filter(i=>i!==k);z.items.push(k);return true}
+function stelle(i,r,x){const w=karten().map(k=>{const o=dahinter(k);return o&&[k,o,o.x,o.y]}).filter(Boolean),ok=stelle1(i,r,x);
+ for(const [k,o,ox,oy] of w){k.reihe=o.reihe;k.x=klemm(k.x+o.x-ox,0,B-k.b);if(k.y)k.y=klemm(k.y+o.y-oy,0,H-k.h)}
+ for(const k of karten())if(k.y&&!dahinter(k))k.y=0;return ok}
+function stelle1(i,r,x){ // möglichst genau dort, sonst Nachbarn zur Seite schieben
+ const alt=i.reihe,b=mass(i).b;x=klemm(x,0,Math.max(0,B-b));
+ for(let d=0;d<=9;d++)for(const p of [x-d,x+d]){const y=hoeheBei(i,r,p);if(y>=0){Object.assign(i,{reihe:r,x:p,y});setzen(alt);setzen(r);return true}}
+ if(schieben(i,r,x)){setzen(alt);setzen(r);return true}
+ for(let d=10;d<B;d++)for(const p of [x-d,x+d]){const y=hoeheBei(i,r,p);if(y>=0){Object.assign(i,{reihe:r,x:p,y});setzen(alt);setzen(r);return true}}
+ return false}
+function einraeumen(i){ // neuer Gegenstand: erste freie Stelle auf dem Brett, sonst neues Brett
+ for(let r=0;r<z.reihen;r++)for(let x=2;x<B;x+=2)if(hoeheBei(i,r,x)===0){Object.assign(i,{reihe:r,x,y:0});z.items.push(i);return}
+ z.reihen++;Object.assign(i,{reihe:z.reihen-1,x:4,y:0});z.items.push(i)}
+function aendern(i,neu){const vor=structuredClone(z.items.map(o=>[o.id,o.x,o.y,o.reihe])),alt={};for(const k in neu)alt[k]=i[k];
+ Object.assign(i,neu);if(i.art==='karte'?legKarte(i,i.reihe,i.x,i.y):stelle(i,i.reihe,i.x)){zeichne();merke();return true}
+ Object.assign(i,alt);vor.forEach(([id,x,y,reihe])=>Object.assign(finde(id),{x,y,reihe}));toast('Dafür ist auf diesem Brett kein Platz.');return false}
+const finde=id=>z.items.find(i=>i.id===id);
+
+/* ---------- Zeichnen ---------- */
+const u=v=>`calc(var(--u)*${(+v).toFixed(2)})`;
+const hellFarbe=f=>{const n=parseInt(f.slice(1),16);return((n>>16)*3+(n>>8&255)*6+(n&255))/10>150};
+function innen(i){
+ const m=mass(i),d=document.createElement('div');d.className='innen';
+ const w=i.art==='buch'?POSEN[i.pose][1]:i.dreh||0;
+ d.style.cssText=`width:${u(i.b)};height:${u(i.h)};left:${u((m.b-i.b)/2)};bottom:${u((m.h-i.h)/2)};transform:${i.spiegel?'scaleX(-1)':`rotate(${w}deg)`}`;
+ if(i.art==='deko'){const g=DEKO[i.typ].glut,e=new Image();e.src=pfad(i.typ);e.alt='';e.draggable=false;if(g){const q=document.createElement('div'),D=g[2]*i.h/DEKO[i.typ].h;q.className='glut'+(i.typ==='kugel'?' lila':'');q.style.cssText=`width:${u(D)};height:${u(D)};left:calc(${g[0]}% - ${u(D/2)});top:calc(${g[1]}% - ${u(D/2)})`;d.append(q)}d.append(e);return d}
+ const k=document.createElement('div'),f=bildVon(i);
+ if(i.art==='karte'){k.className='bild-karte';k.style.backgroundImage=`url("${f}")`;d.append(k);return d}
+ k.className='buch'+(i.seite==='vorn'?' vorn':'');
+ if(f)k.style.backgroundImage=`url("${f}")`;
+ else{k.classList.add('leinen');k.style.backgroundColor=i.farbe;k.style.setProperty('--s',hellFarbe(i.farbe)?'#3a2418':'#f6dfa8');k.innerHTML=`<div class="schrift"><span>${esc(i.titel||'Ohne Titel')}</span></div>`}
+ if(i.status==='lese'){const l=document.createElement('div');l.className='lesezeichen';d.append(l)}
+ d.append(k);return d}
+const tex=(n,t)=>`url("${pfad(n+'_'+t)}")`;
+function flaeche(e,w,art){ // Farbe, Holz, Tapete oder eigenes Foto auf eine Fläche legen
+ let b,g='',f='',m='';
+ if(w==='holz'){b=tex(z.look.holz,'r');g=art==='rueck'?'100% auto':'cover'}else if(w==='foto'){b=`url("${bilder['bg-'+art]||''}")`;g='cover'}
+ else if(TAPETE[w]){b=`url("${pfad(w)}")`;g=w==='sterne'||w==='wald'?'cover':'330px auto'}else{b=`url("${pfad('putz')}")`;g='380px auto';f=w;m='multiply'}
+ Object.assign(e.style,{backgroundImage:b,backgroundSize:g,backgroundColor:f,backgroundBlendMode:m,backgroundPosition:'50% 0'})}
+function kette(ziel,breite,top,skal){ // Lichterkette mit Durchhang
+ const [,arten,gr,ab]=LICHT[z.look.licht];if(!arten.length)return;const n=Math.max(2,Math.round(breite/92)),sp=breite/n,hang=11,y=x=>{const t=(x%sp)/sp;return 1+hang*4*t*(1-t)};
+ const e=document.createElement('div');e.className='kette';e.style.cssText=`top:${top};height:${skal(60)}`;let d='M0 1';for(let x=3;x<=breite;x+=3)d+=`L${x} ${y(Math.min(x,breite-.01)).toFixed(1)}`;
+ let g=['',''],k='';const zahl=Math.round(breite/ab),h=gr/V[arten[0]];
+ for(let j=0;j<zahl;j++){const x=(j+.5)*breite/zahl,a=arten[j%arten.length],D=gr*3.4,hh=gr/V[a];k+=`<i style="left:calc(${x/breite*100}% - ${skal(gr/2)});top:${skal(y(x)-1.5)};width:${skal(gr)};height:${skal(hh)};transform:rotate(${(j*37%13)-6}deg);background-image:url(${pfad(a)})"></i>`;
+  g[j%2]+=`<b style="left:calc(${x/breite*100}% - ${skal(D/2)});top:${skal(y(x)+hh*.6-D/2)};width:${skal(D)};height:${skal(D)};background:radial-gradient(closest-side,rgba(${GLUT[a]},.6),rgba(${GLUT[a]},.16) 50%,transparent)"></b>`}
+ e.innerHTML=`<svg viewBox="0 0 ${breite} 60" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1d1a17" stroke-width="1.3"/></svg><div class="gl">${g[0]}</div><div class="gl">${g[1]}</div>${k}`;ziel.append(e)}
+function regalstil(){const s=$('schrank'),l=z.look;document.documentElement.dataset.stil=z.stil;
+ flaeche($('raum'),l.wand,'wand');flaeche($('rueck'),l.rueck,'rueck');
+ document.querySelectorAll('.wange').forEach((e,k)=>{e.style.backgroundImage=tex(l.holz,'h');e.style.backgroundPosition=k?'80% 0':'20% 0'});
+ document.querySelectorAll('.brett,.boden').forEach((e,k)=>{e.style.backgroundImage=tex(l.holz,'q');e.style.backgroundPosition=`50% ${k*37%100}%`});
+ s.style.setProperty('--warm',l.licht==='keine'?'rgba(255,240,215,.16)':'rgba(255,196,110,.34)');
+ document.querySelectorAll('.kette').forEach(e=>e.remove());
+ if(l.wo!=='wand')document.querySelectorAll('.brett').forEach((e,k,a)=>{if(k<a.length-1&&(k===0||l.wo!=='regal'))kette(e,380,'70%',u)});
+ if(l.wo==='wand'||l.wo==='alle'){const b=$('raum').clientWidth/($('schrank').clientWidth/380);kette($('wandkette'),b,'0',u)}
+ ranke()}
+function zeichne(neu){
+ $('name').value=z.name;const alle=z.items.filter(i=>i.art==='buch');$('zahl').textContent=alle.length===1?'1 Buch':alle.length+' Bücher';
+ const f=$('faecher'),o=$('obenauf');f.replaceChildren();o.replaceChildren();
+ const oh=Math.max(0,...z.items.filter(i=>i.reihe===-1).map(i=>i.y+mass(i).h));$('schrank').style.setProperty('--ho',Math.max(z.look.wo==='wand'||z.look.wo==='alle'?96:64,oh+(z.look.wo==='wand'||z.look.wo==='alle'?44:10)));
+ for(let r=-1;r<z.reihen;r++){const d=document.createElement('div');d.className='fach'+(r<0?' oben':'');d.dataset.r=r;d.innerHTML=r<0?'':'<div class="innenlicht"></div><div class="boden"></div>';
+  for(const i of [...inReihe(r).sort((a,b)=>a.x-b.x),...karten(r)]){const m=mass(i),e=document.createElement('div');e.className='item'+(i.id===neu?' neu':'')+(i.art==='karte'?' karte'+(i.y?' steckt':''):'');e.dataset.id=i.id;e.tabIndex=0;e.setAttribute('role','button');
+   e.setAttribute('aria-label',i.art==='buch'?(i.titel||'Buch ohne Titel'):i.art==='karte'?'Karte '+(i.titel||'ohne Namen'):DEKO[i.typ].t);
+   e.style.cssText=`left:${u(i.x)};bottom:${u(i.y)};width:${u(m.b)};height:${u(m.h)}`;e.append(innen(i));d.append(e)}
+  const b=document.createElement('div');b.className='brett';if(r<0)o.append(d,b);else f.append(d,b)}
+ $('wenigerBrett').hidden=z.reihen<2||z.items.some(i=>i.reihe===z.reihen-1);
+ regalstil();
+ if(z.items.some(i=>i.probe))zeigHinweis('Das sind Beispiele. Halte etwas kurz fest, um es zu verschieben.','Leer anfangen',()=>{z.items=z.items.filter(i=>!i.probe);for(let r=-1;r<z.reihen;r++)setzen(r);$('hinweis').hidden=true;zeichne();merke()})}
+
+/* ---------- Rankpflanze: wächst mit jedem gelesenen Buch einmal um das Regal ---------- */
+const spr={};const sprite=n=>spr[n]??=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=pfad(n)});
+const gelesen=()=>z.items.filter(i=>i.art==='buch'&&i.status==='gelesen').length;
+const STUECK=62;let laenge=null,rankeNr=0,schau=0;
+async function ranke(){const nr=++rankeNr,c=$('ranke'),R=RANKE[z.look.ranke];if(!R?.[1]){c.width=c.height=0;laenge=null;return}
+ const namen=[...R[1],...R[2]],b=Object.fromEntries(await Promise.all(namen.map(async n=>[n,await sprite(n)])));if(nr!==rankeNr)return;
+ const s=$('schrank'),e=s.clientWidth/380,oben=$('obenauf').offsetHeight/e,hoch=s.clientHeight/e,RAND=26,dpr=Math.min(devicePixelRatio||1,3,3600/((hoch+2*RAND)*e));
+ c.style.cssText=`left:${-RAND*e}px;top:${-RAND*e}px;width:${(380+2*RAND)*e}px;height:${(hoch+2*RAND)*e}px`;c.width=(380+2*RAND)*e*dpr;c.height=(hoch+2*RAND)*e*dpr;
+ const g=c.getContext('2d'),seite=hoch-oben,ganz=2*seite+370;
+ const punkt=q=>{const w=Math.sin(q*.055)*5.5+Math.sin(q*.021+1)*2.5;if(q<seite)return[5+w,hoch-q];q-=seite;if(q<370)return[5+q,oben-5+w*.8+4*Math.sin(q/370*Math.PI*3)];q-=370;return[375+w,oben+q]};
+ const zufall=k=>{const v=Math.sin(k*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+ const mal=L=>{g.setTransform(e*dpr,0,0,e*dpr,RAND*e*dpr,RAND*e*dpr);g.clearRect(-RAND,-RAND,380+2*RAND,hoch+2*RAND);L=Math.min(L,ganz);
+  const dick=q=>.9+2.3*Math.min(1,(L-q)/420);g.lineCap='round';g.strokeStyle=z.look.ranke==='zauber'?'#23405c':'#4b3a22';
+  for(const [vers,f] of [[.7,'rgba(0,0,0,.35)'],[0,z.look.ranke==='zauber'?'#2c5672':'#5f4a2a']]){g.strokeStyle=f;for(let q=0;q<L;q+=4){const [x,y]=punkt(q),[x2,y2]=punkt(Math.min(L,q+4.5));g.lineWidth=dick(q);g.beginPath();g.moveTo(x+vers,y+vers*2);g.lineTo(x2+vers,y2+vers*2);g.stroke()}}
+  g.shadowColor='rgba(0,0,0,.42)';g.shadowBlur=2.5*dpr;g.shadowOffsetX=1.5*dpr;g.shadowOffsetY=2*dpr;
+  const schritt=R[3]*.42,stk=(n,x,y,gr,w,mitte)=>{const i=b[n];if(!i)return;const v=V[n],h=v>1?gr/v:gr,br=h*v;g.save();g.translate(x,y);g.rotate(w);g.drawImage(i,-br/2,mitte?-h/2:-h*.06,br,h);g.restore()};
+  for(let k=0,q=4;q<L;k++,q+=schritt*(.8+.4*zufall(k+500))){const [x,y]=punkt(q),[x2,y2]=punkt(q+1),t=Math.atan2(y2-y,x2-x),jung=Math.min(1,.3+(L-q)/75),sei=k%2?1:-1,w=t+sei*(1.0+.5*zufall(k))-Math.PI/2;
+   stk(R[1][Math.floor(zufall(k+90)*R[1].length)],x,y,R[3]*(.78+.4*zufall(k+7))*jung,w)}
+  if(R[2].length)for(let k=0,q=34;q<L-14;k++,q+=schritt*R[5]*(.8+.5*zufall(k+900))){const [x,y]=punkt(q),jung=Math.min(1,.35+(L-q)/110),hg=z.look.ranke==='glyzinie';stk(R[2][Math.floor(zufall(k+40)*R[2].length)],x+(hg?0:(zufall(k+3)-.5)*9),y+(hg?0:(zufall(k+5)-.5)*7),R[4]*(.8+.35*zufall(k+60))*jung,hg?(zufall(k)-.5)*.25:zufall(k)*6.3,!hg)}
+  g.shadowColor='transparent'};
+ const ziel=schau?ganz:26+gelesen()*STUECK,ab=laenge??ziel;laenge=ziel;
+ if(Math.abs(ziel-ab)<1||matchMedia('(prefers-reduced-motion:reduce)').matches){mal(ziel);return}
+ const t0=performance.now(),d=Math.min(2600,700+Math.abs(ziel-ab)*3);const lauf=t=>{if(nr!==rankeNr)return;const p=klemm((t-t0)/d,0,1);mal(ab+(ziel-ab)*(1-(1-p)**3));if(p<1)requestAnimationFrame(lauf)};requestAnimationFrame(lauf)}
+function zeigHinweis(t,k,f){$('hinweis').hidden=false;$('hinweisText').textContent=t;$('hinweisKnopf').textContent=k;$('hinweisKnopf').onclick=f}
+const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--u',$('schrank').clientWidth/380+'px');if(z)regalstil()});ro.observe($('raum'));
+
+/* ---------- Ziehen: Finger kurz halten, Maus sofort ---------- */
+let zug=null;
+const elVon=id=>document.querySelector(`.item[data-id="${id}"]`);
+function start(){const i=finde(zug.id),e=elVon(zug.id),r=e.getBoundingClientRect(),f=document.createElement('div');f.id='flug';f.style.width=r.width+'px';f.style.height=r.height+'px';f.append(innen(i));document.body.append(f);e.classList.add('weg');
+ zug.dx=zug.x-r.left;zug.dy=zug.y-r.top+(zug.finger?14:0);zug.w=r.width;zug.h=r.height;zug.an=true;navigator.vibrate?.(12);bewege();zug.takt=setInterval(()=>{const s=$('szene'),q=s.getBoundingClientRect();if(zug.y<q.top+60)s.scrollTop-=9;else if(zug.y>q.bottom-50)s.scrollTop+=9;else return;bewege()},16)}
+function bewege(){const l=zug.x-zug.dx,t=zug.y-zug.dy,f=$('flug');f.style.left=l+'px';f.style.top=t+'px';const my=t+zug.h*.6;let best=null,ab=1e9;
+ document.querySelectorAll('.fach').forEach(e=>{const r=e.getBoundingClientRect(),d=my<r.top?r.top-my:my>r.bottom?my-r.bottom:0;if(d<ab){ab=d;best=e}});
+ document.querySelectorAll('.ziel').forEach(e=>e!==best&&e.classList.remove('ziel'));best.classList.add('ziel');zug.fach=best;const q=best.getBoundingClientRect(),e=best.clientWidth/B;zug.rx=(l-q.left)/e;zug.ry=(q.bottom-t-zug.h)/e}
+function ende(ablegen){if(!zug)return;clearTimeout(zug.uhr);clearInterval(zug.takt);const q=zug;zug=null;if(!q.an)return;$('flug')?.remove();document.querySelectorAll('.ziel').forEach(e=>e.classList.remove('ziel'));
+ if(ablegen){const i=finde(q.id),r=+q.fach.dataset.r;if(i.art==='karte')legKarte(i,r,q.rx,q.ry);else if(!stelle(i,r,q.rx))toast('Auf diesem Brett ist kein Platz mehr.')};zeichne();merke();letzterZug=Date.now()}
+let letzterZug=0;
+$('schrank').addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(!t||zug||e.button)return;zug={id:t.dataset.id,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,finger:e.pointerType!=='mouse',pid:e.pointerId};if(zug.finger)zug.uhr=setTimeout(start,230)});
+addEventListener('pointermove',e=>{if(!zug||e.pointerId!==zug.pid)return;zug.x=e.clientX;zug.y=e.clientY;const w=Math.hypot(zug.x-zug.sx,zug.y-zug.sy);if(zug.an)bewege();else if(w>(zug.finger?10:4)){if(zug.finger){clearTimeout(zug.uhr);zug=null}else start()}});
+addEventListener('pointerup',e=>zug&&e.pointerId===zug.pid&&ende(true));addEventListener('pointercancel',e=>zug&&e.pointerId===zug.pid&&ende(false));
+$('schrank').addEventListener('touchmove',e=>{if(zug?.an&&e.cancelable)e.preventDefault()},{passive:false});
+$('schrank').addEventListener('contextmenu',e=>e.preventDefault());
+$('schrank').addEventListener('click',e=>{const t=e.target.closest('.item');if(t&&Date.now()-letzterZug>300)zeigItem(t.dataset.id)});
+$('schrank').addEventListener('keydown',e=>{const t=e.target.closest('.item');if(!t)return;const i=finde(t.dataset.id);if(e.key==='Enter'||e.key===' '){e.preventDefault();zeigItem(i.id);return}
+ const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();{const r=klemm(i.reihe+d[1],-1,z.reihen-1);if(i.art==='karte')legKarte(i,r,i.x+d[0],i.y);else stelle(i,r,i.x+d[0])}zeichne();merke();elVon(i.id)?.focus()});
+
+/* ---------- Blätter ---------- */
+const auf=id=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$(id).showModal();$(id).scrollTop=0};
+document.addEventListener('click',e=>{if(e.target.closest('[data-zu]')||e.target.matches('dialog.blatt'))e.target.closest('dialog').close();
+ const a=e.target.closest('[data-auf]')?.dataset.auf;if(!a)return;if(a==='stil')gestalten();if(a==='liste')liste();if(a==='sicher')$('importFrage').hidden=true;auf('d'+a[0].toUpperCase()+a.slice(1))});
+let toastUhr;function toast(t,zurueck){const o=$('toast'),k=o.querySelector('button');o.firstElementChild.textContent=t;k.hidden=!zurueck;k.onclick=()=>{o.hidden=true;zurueck()};o.hidden=false;clearTimeout(toastUhr);toastUhr=setTimeout(()=>o.hidden=true,zurueck?7000:3200)}
+const knoepfe=(el,o,wert,f)=>{el.innerHTML=Object.entries(o).map(([k,t])=>`<button data-w="${k}" aria-pressed="${k===wert}">${esc(t)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b&&f(b.dataset.w)!==false)el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b))}};
+const REITER={stil:'Fertige Stile',holz:'Holz',rueck:'Rückwand',wand:'Zimmerwand',licht:'Lichterkette',ranke:'Rankpflanze'};let reiter='stil';
+const muster=(w,holz)=>w==='holz'?`background-image:url(${pfad(holz+'_r')})`:TAPETE[w]?`background-image:url(${pfad(w)})`:`background:${w} url(${pfad('putz')});background-blend-mode:multiply`;
+const kachel=(w,an,m,t,inhalt='')=>`<button data-w="${w}" aria-pressed="${an}"><i class="muster" style="${m}">${inhalt}</i><span>${t}</span></button>`;
+function gestalten(){knoepfe($('reiter'),REITER,reiter,w=>{reiter=w;gestalten();$('dStil').scrollTop=0;return false});const l=z.look,W=$('stilWahl'),x=$('stilZusatz');W.className='kacheln'+(reiter==='stil'?' zwei':'');x.innerHTML='';x.onclick=null;
+ $('stilText').textContent={stil:'Deine Bücher bleiben stehen. Danach kannst du alles einzeln ändern.',holz:'Aus welchem Holz ist dein Regal?',rueck:'Das ist die Fläche hinter den Büchern.',wand:'Das ist die Wand hinter dem Regal.',licht:'Welche Lichterkette, und wo soll sie hängen?',
+  ranke:`Mit jedem gelesenen Buch wächst sie ein Stück weiter ums Regal. ${gelesen()===1?'1 Buch ist':gelesen()+' Bücher sind'} gelesen.`}[reiter];
+ if(reiter==='stil')W.innerHTML=Object.entries(STILE).map(([k,t])=>{const v=VORLAGE[k];return kachel(k,k===z.stil,muster(v.rueck,v.holz),t,`<u style="background-image:${`url(${pfad(v.holz+'_q')})`}"></u>`+[[54,0],[62,4],[48,2],[60,7],[52,3],[58,6]].map(([h,f],n)=>`<em style="left:${14+n*12}px;height:${h}px;background:${FARBEN[f]}"></em>`).join(''))}).join('');
+ if(reiter==='holz')W.innerHTML=Object.entries(HOLZ).map(([k,t])=>kachel(k,k===l.holz,`background-image:url(${pfad(k+'_q')})`,t)).join('');
+ if(reiter==='rueck'||reiter==='wand'){const w=l[reiter];W.innerHTML=(reiter==='rueck'?kachel('holz',w==='holz',muster('holz',l.holz),'Wie das Regal'):'')+Object.entries(TAPETE).map(([k,t])=>kachel(k,k===w,muster(k),t)).join('')
+   +`<label ${w==='foto'?'style="border-color:var(--acc)"':''}><i class="muster" style="${bilder['bg-'+reiter]?`background-image:url(${bilder['bg-'+reiter]})`:'display:grid;place-items:center;font:400 34px/1 var(--font)'}">${bilder['bg-'+reiter]?'':'+'}</i><span>Eigenes Foto</span><input type="file" accept="image/*" class="nurlesen" id="bgFoto"></label>`
+   +WANDFARBE.map((f,n)=>kachel(f,f===w,muster(f),'Farbe '+(n+1))).join('')+`<label ${/^#/.test(w)&&!WANDFARBE.includes(w)?'style="border-color:var(--acc)"':''}><i class="muster" style="background:conic-gradient(#f66,#fc6,#ff6,#6d6,#6cf,#86f,#f6c,#f66)"></i><span>Eigene Farbe</span><input type="color" class="nurlesen" id="bgFarbe" value="${/^#/.test(w)?w:'#a9cdc6'}"></label>`;
+  $('bgFarbe').onchange=e=>{z.look[reiter]=e.target.value;zeichne();merke();gestalten()};
+  $('bgFoto').onchange=async e=>{const c=await leseFoto(e.target.files[0],1400);if(!c)return;await merkeBild('bg-'+reiter,c.toDataURL('image/jpeg',.82));z.look[reiter]='foto';zeichne();merke();gestalten()}}
+ if(reiter==='licht'){if(l.licht!=='keine')knoepfe(x,WO,l.wo,w=>{z.look.wo=w;zeichne();merke()});
+  W.innerHTML=Object.entries(LICHT).map(([k,[t,a]])=>kachel(k,k===l.licht,'background:#2b221d',t,a.slice(0,3).map((n,j)=>`<img src="${pfad(n)}" alt="" style="height:${a.length>1?38:46}px;top:14px;left:${a.length>1?18+j*32:50}%;transform:translateX(-50%)">`).join(''))).join('')}
+ if(reiter==='ranke'){if(l.ranke!=='keine'){x.innerHTML='<button>Zeig mal ausgewachsen</button>';x.onclick=()=>{schau=1;$('dStil').close();ranke();toast('So sieht sie aus, wenn du ganz viel gelesen hast.');setTimeout(()=>{schau=0;ranke()},6500)}}
+  W.innerHTML=Object.entries(RANKE).map(([k,[t,a=[],b=[]]])=>kachel(k,k===l.ranke,'background:#d9cdb8',t,[a[0],b[0]||a[1],a[2]||b[1]].filter(Boolean).map((n,j)=>`<img src="${pfad(n)}" alt="" style="height:44px;top:${[8,20,14][j]}px;left:${[30,54,76][j]}%;transform:translateX(-50%) rotate(${[-20,8,24][j]}deg)">`).join(''))).join('')}}
+$('stilWahl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;if(reiter==='stil'){z.stil=w;Object.assign(z.look,VORLAGE[w])}else{z.look[reiter]=w;if(reiter==='ranke')laenge=0}zeichne();merke();gestalten()};
+{let g='';$('dekoWahl').innerHTML=Object.entries(DEKO).map(([t,d])=>(d.g!==g?`<h3>${g=d.g}</h3>`:'')+`<button data-w="${t}"><img src="${pfad(t)}" alt="" loading="lazy">${d.t}</button>`).join('')}
+$('dekoWahl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=ding(b.dataset.w);einraeumen(i);$('dDeko').close();zeichne(i.id);merke();hin(i.id)};
+const hin=(id,zeig)=>{const e=elVon(id);e?.scrollIntoView({block:'center',behavior:'smooth'});if(zeig)e?.classList.add('zeig')};
+$('ohneFoto').onclick=()=>{const i=buch({b:24+Math.round(Math.random()*10),h:118+Math.round(Math.random()*22)});einraeumen(i);zeichne(i.id);merke();hin(i.id);zeigItem(i.id);$('bTitel').focus()};
+$('wenigerBrett').onclick=()=>{z.reihen--;zeichne();merke()};
+$('mehrBrett').onclick=()=>{z.reihen++;zeichne();merke();$('szene').scrollTo({top:1e6,behavior:'smooth'})};
+$('name').onchange=()=>{z.name=$('name').value.trim()||'Mein Bücherregal';zeichne();merke()};
+
+let akt=null;
+const proz=(v,a,b)=>Math.round(klemm((v-a)/(b-a),0,1)*100);
+const REGLER={bGroesse:[()=>proz(akt.h,60,150),p=>{const h=60+p*.9;return{h,b:akt.b*h/akt.h}}],bDicke:[()=>proz(akt.b,8,60),p=>({b:8+p*.52})],kGroesse:[()=>proz(akt.h,34,114),p=>{const h=34+p*.8;return{h,b:akt.b*h/akt.h}}],
+ gGroesse:[()=>proz(akt.h,dMin(akt.typ),dMax(akt.typ)),p=>{const d=DEKO[akt.typ],h=dMin(akt.typ)+(dMax(akt.typ)-dMin(akt.typ))*p/100;return{h,b:d.b*h/d.h}}]};
+const reglerZeigen=()=>{for(const k in REGLER)if($(k).closest('dialog').id===(akt.art==='buch'?'dBuch':akt.art==='karte'?'dKarte':'dDing')){$(k).value=REGLER[k][0]();$(k+'Aus').textContent=$(k).value+' %'}};
+for(const k in REGLER){$(k).oninput=()=>$(k+'Aus').textContent=$(k).value+' %';$(k).onchange=()=>{aendern(akt,REGLER[k][1](+$(k).value));reglerZeigen()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-um]');if(!b)return;const k=b.dataset.um,p=klemm(REGLER[k][0]()+ +b.dataset.d,0,100);aendern(akt,REGLER[k][1](p));reglerZeigen()});
+const lesePz=i=>i.seiten>0?Math.min(100,Math.round(i.seite1/i.seiten*100)):0;
+function lesen(){$('bLesen').hidden=akt.status!=='lese';const p=lesePz(akt);$('bProzent').textContent=akt.seiten?p+' %':'';$('bBalken').style.width=p+'%';$('bFertig').hidden=p<100}
+for(const [f,k] of [['bSeiteJetzt','seite1'],['bSeiten','seiten']])$(f).oninput=()=>{$(f).value=$(f).value.replace(/\D/g,'');akt[k]=+$(f).value||0;lesen();merke()};
+function status(w){akt.status=w;$('bStatus').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.w===w));lesen();zeichne();merke()}
+$('bFertig').onclick=()=>{status('gelesen');toast(z.look.ranke==='keine'?'Glückwunsch, fertig gelesen!':'Glückwunsch! Deine Ranke ist ein Stück gewachsen.')};
+function zeigItem(id){const i=akt=finde(id);if(!i)return;
+ if(i.art==='deko'){$('gKopf').textContent=DEKO[i.typ].t;reglerZeigen();auf('dDing');return}
+ if(i.art==='karte'){$('kKopf').textContent=i.titel||'Charakterkarte';$('kVorschau').src=bildVon(i);$('kName').value=i.titel;$('kNotiz').value=i.notiz;knoepfe($('kDreh'),{l:'Schräg links',g:'Gerade',r:'Schräg rechts'},i.dreh<0?'l':i.dreh>0?'r':'g',w=>{i.dreh={l:-7,g:0,r:7}[w];zeichne();merke()});reglerZeigen();auf('dKarte');return}
+ $('bKopf').textContent=i.titel||'Neues Buch';$('bTitel').value=i.titel;$('bAutor').value=i.autor;$('bNotiz').value=i.notiz;reglerZeigen();$('bSeiteJetzt').value=i.seite1||'';$('bSeiten').value=i.seiten||'';lesen();$('bDickeFeld').hidden=i.seite==='vorn';$('bSeitenFeld').hidden=!!bilder[id];
+ knoepfe($('bSeite'),{ruecken:'Buchrücken',vorn:'Vorderseite'},i.seite,w=>{if(w===i.seite)return;const ok=aendern(i,{seite:w,b:w==='vorn'?i.h*.66:28});$('bDickeFeld').hidden=i.seite==='vorn';reglerZeigen();return ok});
+ $('bVorschau').hidden=!bilder[id];if(bilder[id])$('bVorschau').src=bilder[id];$('bFarbFeld').hidden=!!bilder[id];
+ knoepfe($('bStatus'),STATUS,i.status,w=>status(w));
+ knoepfe($('bPose'),Object.fromEntries(Object.entries(POSEN).map(([k,v])=>[k,v[0]])),i.pose,w=>aendern(i,{pose:w}));
+ sterne();
+ $('bFarbe').innerHTML=FARBEN.map((f,k)=>`<button data-w="${f}" aria-label="Farbe ${k+1}" aria-pressed="${f===i.farbe}" style="background:${f}"></button>`).join('');
+ auf('dBuch')}
+function sterne(){$('bSterne').innerHTML=[1,2,3,4,5].map(n=>`<button data-w="${n}" class="${n<=akt.sterne?'an':''}" aria-label="${n} von 5 Sternen" aria-pressed="${n===akt.sterne}">★</button>`).join('')}
+$('bSterne').onclick=e=>{const n=+e.target.closest('button')?.dataset.w;if(n){akt.sterne=akt.sterne===n?0:n;sterne();merke()}};
+$('bFarbe').onclick=e=>{const b=e.target.closest('button');if(!b)return;akt.farbe=b.dataset.w;$('bFarbe').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));zeichne();merke()};
+for(const [f,k] of [['bTitel','titel'],['bAutor','autor'],['bNotiz','notiz']])$(f).oninput=()=>{akt[k]=$(f).value;delete akt.probe;if(k==='titel'){$('bKopf').textContent=akt.titel||'Neues Buch';zeichne()}merke()};
+for(const [f,k] of [['kName','titel'],['kNotiz','notiz']])$(f).oninput=()=>{akt[k]=$(f).value;delete akt.probe;if(k==='titel')$('kKopf').textContent=akt.titel||'Charakterkarte';merke()};
+$('kVor').onclick=()=>{z.items=z.items.filter(i=>i!==akt);z.items.push(akt);zeichne();merke();$('dKarte').close()};
+$('gSpiegel').onclick=()=>{akt.spiegel=!akt.spiegel;zeichne();merke()};
+$('bWeg').onclick=$('gWeg').onclick=$('kWeg').onclick=()=>{const i=akt,vor=structuredClone(z.items);z.items=z.items.filter(o=>o!==i);setzen(i.reihe);for(const k of karten())if(k.y&&!dahinter(k))k.y=0;$('dBuch').close();$('dDing').close();$('dKarte').close();$('hinweis').hidden=true;zeichne();merke();toast(i.art==='buch'?'Buch herausgenommen.':'Weggeräumt.',()=>{z.items=vor;zeichne();merke()})};
+
+let filter='alle';
+function liste(){knoepfe($('filter'),{alle:'Alle',...STATUS},filter,w=>{filter=w;treffer()});treffer()}
+function treffer(){const s=$('suche').value.toLowerCase().trim(),l=z.items.filter(i=>i.art==='buch'&&(filter==='alle'||i.status===filter)&&(i.titel+' '+i.autor).toLowerCase().includes(s)).sort((a,b)=>(a.titel||'~').localeCompare(b.titel||'~','de'));
+ $('treffer').innerHTML=l.map(i=>`<button class="zeile" data-id="${esc(i.id)}"><span class="bild"></span><span><b>${esc(i.titel||'Ohne Titel')}</b><small>${esc([i.autor,STATUS[i.status]+(i.status==='lese'&&i.seiten?' '+lesePz(i)+' %':''),i.sterne?'★'.repeat(i.sterne):''].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p class="leise">Hier ist noch nichts dabei.</p>';
+ $('treffer').querySelectorAll('.bild').forEach((e,k)=>{const i=l[k];if(bilder[i.id])e.style.backgroundImage=`url("${bilder[i.id]}")`;else e.style.background=i.farbe})}
+$('suche').oninput=treffer;
+$('treffer').onclick=e=>{const b=e.target.closest('.zeile');if(b){$('dListe').close();hin(b.dataset.id,true)}};
+
+/* ---------- Foto zuschneiden und entzerren ---------- */
+const S={quelle:null,seite:'ruecken',ecken:[],ziel:null};
+async function leseFoto(datei,max=1600){if(!datei)return null;const url=URL.createObjectURL(datei),im=new Image();
+ try{im.src=url;await im.decode()}catch{toast('Dieses Bild kann ich leider nicht öffnen.');return null}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
+ const f=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*f);c.height=Math.round(im.naturalHeight*f);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+async function ladeFoto(datei,ziel,seite){const c=await leseFoto(datei);if(!c)return;
+ S.quelle=c;S.ziel=ziel;S.seite=seite||ziel?.seite||'ruecken';$('sJa').textContent=ziel?'Foto übernehmen':'Ins Regal stellen';$('sKarte').hidden=!!ziel;auf('dSchnitt');vorgabe()}
+for(const [f,g,t] of [['foto',()=>null],['fotoNeu',()=>akt],['fotoKarte',()=>null,'karte']])$(f).onchange=e=>{const d=e.target.files[0];e.target.value='';ladeFoto(d,g(),t)};
+function vorgabe(){const w=S.quelle.width,h=S.quelle.height,v={vorn:.66,karte:.7,ruecken:.2}[S.seite];let hh=h*.8,ww=hh*v;if(ww>w*.8){ww=w*.8;hh=ww/v}const x=(w-ww)/2,y=(h-hh)/2;S.ecken=[[x,y],[x+ww,y],[x+ww,y+hh],[x,y+hh]];
+ $('sKarte').setAttribute('aria-pressed',S.seite==='karte');$('sRuecken').setAttribute('aria-pressed',S.seite==='ruecken');$('sVorn').setAttribute('aria-pressed',S.seite==='vorn');buehne()}
+function buehne(){if(!$('dSchnitt').open||!S.quelle)return;const b=$('buehne'),q=S.quelle,f=Math.min(b.clientWidth/q.width,b.clientHeight/q.height),c=$('sBild');S.f=f;S.ox=(b.clientWidth-q.width*f)/2;S.oy=(b.clientHeight-q.height*f)/2;
+ c.width=q.width;c.height=q.height;c.getContext('2d').drawImage(q,0,0);c.style.cssText=`left:${S.ox}px;top:${S.oy}px;width:${q.width*f}px;height:${q.height*f}px`;rahmen()}
+function rahmen(){const p=S.ecken.map(([x,y])=>[S.ox+x*S.f,S.oy+y*S.f]);$('rahmen').innerHTML=`<polygon points="${p.join(' ')}"/>`+p.map(([x,y],k)=>`<circle class="griff" cx="${x}" cy="${y}" r="9"/><circle class="treff" data-k="${k}" cx="${x}" cy="${y}" r="24"/>`).join('')}
+const rb=new ResizeObserver(buehne);rb.observe($('buehne'));
+let greif=null;
+$('buehne').addEventListener('pointerdown',e=>{const r=$('buehne').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let k=-1,ab=60;S.ecken.forEach(([x,y],n)=>{const d=Math.hypot(S.ox+x*S.f-px,S.oy+y*S.f-py);if(d<ab){ab=d;k=n}});if(k<0)return;e.preventDefault();$('buehne').setPointerCapture(e.pointerId);greif={k,dx:S.ox+S.ecken[k][0]*S.f-px,dy:S.oy+S.ecken[k][1]*S.f-py};lupe()});
+$('buehne').addEventListener('pointermove',e=>{if(!greif)return;const r=$('buehne').getBoundingClientRect();S.ecken[greif.k]=[klemm((e.clientX-r.left+greif.dx-S.ox)/S.f,0,S.quelle.width),klemm((e.clientY-r.top+greif.dy-S.oy)/S.f,0,S.quelle.height)];rahmen();lupe()});
+for(const t of ['pointerup','pointercancel'])$('buehne').addEventListener(t,()=>{greif=null;$('lupe').hidden=true});
+function lupe(){const l=$('lupe'),[x,y]=S.ecken[greif.k],c=l.getContext('2d'),g=45/S.f;l.hidden=false;const links=S.ox+x*S.f>$('buehne').clientWidth/2;l.style.left=links?'0':'auto';l.style.right=links?'auto':'0';l.style.top='0';c.fillStyle='#000';c.fillRect(0,0,224,224);c.drawImage(S.quelle,x-g/2,y-g/2,g,g,0,0,224,224);c.strokeStyle='#ffb44d';c.lineWidth=3;c.beginPath();c.moveTo(112,80);c.lineTo(112,144);c.moveTo(80,112);c.lineTo(144,112);c.stroke()}
+$('sKarte').onclick=()=>{S.seite='karte';vorgabe()};$('sRuecken').onclick=()=>{S.seite='ruecken';vorgabe()};$('sVorn').onclick=()=>{S.seite='vorn';vorgabe()};
+$('sDrehen').onclick=()=>{const q=S.quelle,c=document.createElement('canvas');c.width=q.height;c.height=q.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(q,0,0);S.ecken=S.ecken.map(([x,y])=>[q.height-y,x]);S.ecken.unshift(S.ecken.pop());S.quelle=c;buehne()};
+$('sNein').onclick=()=>{$('dSchnitt').close();S.quelle=null};
+function entzerre(q,p){ // Viereck -> Rechteck (projektive Abbildung, bilinear abgetastet)
+ const l=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let w=(l(p[0],p[1])+l(p[3],p[2]))/2,h=(l(p[0],p[3])+l(p[1],p[2]))/2;if(w<8||h<8)return null;
+ const f=Math.min(1,760/Math.max(w,h));w=Math.max(8,Math.round(w*f));h=Math.max(8,Math.round(h*f));
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,ax=x1-x2,bx=x3-x2,ay=y1-y2,by=y3-y2,n=ax*by-bx*ay;if(Math.abs(n)<1)return null;
+ const g=(sx*by-bx*sy)/n,k=(ax*sy-sx*ay)/n,a=x1-x0+g*x1,b=x3-x0+k*x3,d=y1-y0+g*y1,e=y3-y0+k*y3;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const C=c.getContext('2d'),o=C.createImageData(w,h),W=q.width,I=q.getContext('2d').getImageData(0,0,W,q.height).data,O=o.data;
+ for(let y=0,z=0;y<h;y++)for(let x=0;x<w;x++,z+=4){const U=(x+.5)/w,V=(y+.5)/h,t=g*U+k*V+1,X=klemm((a*U+b*V+x0)/t-.5,0,W-1.01),Y=klemm((d*U+e*V+y0)/t-.5,0,q.height-1.01),xi=X|0,yi=Y|0,fx=X-xi,fy=Y-yi,i=(yi*W+xi)*4,j=i+W*4;for(let m=0;m<3;m++)O[z+m]=(I[i+m]*(1-fx)+I[i+4+m]*fx)*(1-fy)+(I[j+m]*(1-fx)+I[j+4+m]*fx)*fy;O[z+3]=255}
+ C.putImageData(o,0,0);return c}
+$('sJa').onclick=()=>{const c=entzerre(S.quelle,S.ecken);if(!c){toast('Die vier Punkte liegen zu dicht beieinander.');return}
+ const url=c.toDataURL('image/jpeg',.86),v=c.width/c.height;let h=S.seite==='karte'?66:132,b=h*v;if(b>200){b=200;h=b/v}if(b<8)b=8;$('dSchnitt').close();S.quelle=null;
+ if(S.ziel){const i=S.ziel;if(aendern(i,{b,h,seite:S.seite})){delete i.probe;merkeBild(i.id,url);zeichne();merke()}zeigItem(i.id);return}
+ if(S.seite==='karte'){const k=karte({b,h}),l=z.items.filter(i=>i.art==='buch').reverse(),o=l.find(i=>i.seite==='vorn')||l[0];merkeBild(k.id,url);legKarte(k,o?.reihe??0,o?o.x+mass(o).b*.55:20,0);zeichne(k.id);merke();hin(k.id);setTimeout(()=>zeigItem(k.id),650);return}
+ const i=buch({seite:S.seite,b,h});merkeBild(i.id,url);einraeumen(i);zeichne(i.id);merke();hin(i.id);setTimeout(()=>zeigItem(i.id),650)};
+
+/* ---------- Sicherung ---------- */
+let laden=null;(async()=>{laden=await window.claude?.use?.('downloads')??null})().catch(()=>{});
+$('export').onclick=async()=>{const ids=new Set([...z.items.map(i=>i.id),'bg-rueck','bg-wand']),daten=JSON.stringify({app:'buecherregal',regal:z,bilder:Object.fromEntries(Object.entries(bilder).filter(([k])=>ids.has(k)))}),d=new Date(),name=`buecherregal-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+ try{if(window.claude){if(!laden){toast('Speichern als Datei geht in dieser Ansicht nicht.');return}await laden.save({filename:name,data:daten})}
+  else{const f=new File([daten],name,{type:'application/json'});if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([daten],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
+ catch{toast('Die Sicherung wurde nicht gespeichert.')}};
+let neuDaten=null;
+const zahl=(v,a,b,s)=>Number.isFinite(+v)?klemm(+v,a,b):s;
+function pruefe(d){if(d?.app!=='buecherregal'||!Array.isArray(d.regal?.items))throw 0;const r=aufV2(d.regal),reihen=zahl(r.reihen,1,60,3)|0,l=r.look||{},t=(v,n)=>String(v??'').slice(0,n);
+ const b={};for(const [k,v] of Object.entries(d.bilder||{}))if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))b[k]=v;
+ const fl=(v,k,s)=>/^#[0-9a-f]{6}$/i.test(v)||TAPETE[v]||(v==='foto'&&b['bg-'+k])||(v==='holz'&&k==='rueck')?v:s;
+ const items=r.items.map(i=>{const g={id:t(i.id,60).replace(/[^\w-]/g,''),reihe:zahl(i.reihe,-1,reihen-1,0)|0,x:zahl(i.x,0,B,0),y:zahl(i.y,0,H,0),b:zahl(i.b,4,240,28),h:zahl(i.h,10,H,120)};
+  if(i.art==='deko')return DEKO[i.typ]?{...g,art:'deko',typ:i.typ,spiegel:!!i.spiegel}:null;
+  if(i.art==='karte')return{...g,art:'karte',titel:t(i.titel,80),notiz:t(i.notiz,1000),dreh:zahl(i.dreh,-20,20,0),demo:i.demo?1:0};
+  return{...g,art:'buch',seite:i.seite==='vorn'?'vorn':'ruecken',titel:t(i.titel,120),autor:t(i.autor,120),notiz:t(i.notiz,2000),status:STATUS[i.status]?i.status:'gelesen',seite1:zahl(i.seite1,0,99999,0)|0,seiten:zahl(i.seiten,0,99999,0)|0,sterne:zahl(i.sterne,0,5,0)|0,pose:POSEN[i.pose]?i.pose:'gerade',farbe:/^#[0-9a-f]{6}$/i.test(i.farbe)?i.farbe:FARBEN[0]}}).filter(Boolean);
+ return{regal:{v:2,name:t(r.name||'Mein Bücherregal',24),stil:STILE[r.stil]?r.stil:'gemuetlich',look:{holz:HOLZ[l.holz]?l.holz:'eiche',rueck:fl(l.rueck,'rueck','holz'),wand:fl(l.wand,'wand','#8a4a35'),licht:LICHT[l.licht]?l.licht:'keine',wo:WO[l.wo]?l.wo:'regal',ranke:RANKE[l.ranke]?l.ranke:'keine'},reihen,items},bilder:b}}
+$('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{neuDaten=pruefe(JSON.parse(await f.text()))}catch{toast('Das ist keine Sicherung von diesem Regal.');return}
+ $('importText').textContent=`In der Sicherung sind ${neuDaten.regal.items.filter(i=>i.art==='buch').length} Bücher. Dein jetziges Regal wird dadurch ersetzt.`;$('importFrage').hidden=false;$('importFrage').scrollIntoView()};
+$('importNein').onclick=()=>$('importFrage').hidden=true;
+$('importJa').onclick=async()=>{z=neuDaten.regal;for(const k in bilder)delete bilder[k];for(const [k,v] of Object.entries(neuDaten.bilder))await merkeBild(k,v);$('hinweis').hidden=true;$('dSicher').close();zeichne();merke();toast('Dein Regal ist wieder da.')};
+
+if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Start ---------- */
+(async()=>{
+ try{db=await oeffne();z=await tx('daten',s=>s.get('regal'));
+  if(z){const c=await new Promise((ok,no)=>{const m={},r=db.transaction('bilder').objectStore('bilder').openCursor();r.onsuccess=()=>{const k=r.result;if(k){m[k.key]=k.value;k.continue()}else ok(m)};r.onerror=()=>no(r.error)});const ids=new Set([...z.items.map(i=>i.id),'bg-rueck','bg-wand']);aufV2(z);
+   for(const k in c)if(ids.has(k))bilder[k]=c[k];else tx('bilder',s=>s.delete(k)).catch(()=>{})}
+  navigator.storage?.persist?.().catch(()=>{})}catch{db=null}
+ z??=beispiel();zeichne();for(let r=-1;r<z.reihen;r++)if(inReihe(r).some(i=>i.x+mass(i).b>B+1)){for(const i of inReihe(r))stelle(i,r,i.x);zeichne()}
+ if(!db)zeigHinweis('Hier kann nichts gespeichert werden. Nach dem Schließen ist alles weg.','Verstanden',()=>$('hinweis').hidden=true);
+})();
+}
+</script>
+</body>
+</html>
