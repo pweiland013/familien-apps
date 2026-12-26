@@ -39,6 +39,9 @@ Unter „Schule“, „Aus Datei laden“. Ersetzt nur den Stundenplan. `wd` ist
 }
 ```
 
+## Reihenfolge selbst festlegen
+Am Griff mit den sechs Punkten ziehen, in den To-do-Listen und im Tagesplan. Feste Zeiten (Schule, Termine, Hobbys mit Uhrzeit) lassen sich nicht verschieben. Gespeichert wird in `tasks.*.pos` (Listen) und `settings.plan[Datum]` (Tagesplan).
+
 ## Hinweise für Änderungen
 - `index.html` enthält die ganze App, `ferien.js` die Ferien und Feiertage bis 2030.
 - Bei jeder Änderung in `sw.js` die Nummer in `CACHE` erhöhen.
