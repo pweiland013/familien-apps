@@ -22,6 +22,17 @@ Ablauf beim Antippen: Widget (Scriptable) → Kurzbefehl `Regal` → Bücherrega
 ## Bild erneuern
 Schritt 2 wiederholen und „Ersetzen“ wählen. Das Widget zieht nach einer Weile nach.
 
+Das Bild zeigt immer das Regal, das gerade offen ist.
+
+## Eigenes App-Symbol
+Eine Web-App kann ihr Symbol auf dem iPhone nachträglich nicht ändern. Der Kurzbefehl `Regal` dient deshalb als zweites Symbol:
+1. Im Bücherregal „Stil“, „App-Symbol“, Motiv wählen, „Dieses Symbol sichern“, „Bild sichern“.
+2. In Kurzbefehle `Regal` öffnen, unten auf ⓘ tippen, „Zum Home-Bildschirm“. Nicht als Aktion in den Ablauf einfügen.
+3. Auf das kleine Symbol tippen, „Bild“, das gesicherte Motiv wählen, „Hinzufügen“.
+4. Das alte App-Symbol in einen Ordner schieben, **nicht löschen**: Darin sind die Bücher gespeichert.
+
+Der Kurzbefehl muss weiter `Regal` heißen, sonst startet ihn das Widget nicht.
+
 ## Bekannte Grenzen
 - Beim Antippen erscheinen kurz Scriptable und Kurzbefehle.
 - `webapp://` ist von Apple nicht dokumentiert und kann mit einem iOS-Update wegfallen.
