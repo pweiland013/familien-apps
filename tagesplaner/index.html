@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Mein Tagesplaner</title>
 <meta name="claude:search" content="Persönliche To-do-App in warmen Pastellfarben mit gezeichneten Ordnern für Heute, Morgen, Später und eigene Themen. Man trägt Stundenplan, Hobbys mit Fahrzeit und Termine ein, kennt die Schulferien und bekommt einen Tagesplan mit Uhrzeiten. Auch: Aufgabenliste, Wochenplaner, Hausaufgabenheft.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Planer">
@@ -15,7 +15,7 @@
 @font-face{font-family:Nunito;src:url(nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff4ec,#2a1f2b);--card:light-dark(#fffdfb,#3a2d3b);--ink:light-dark(#47303f,#fbeef0);--soft:light-dark(#7a5f6e,#d0b6c4);--line:light-dark(#efd9cf,#564457);--fill:light-dark(#fde5da,#4a3a4b);--acc:#b23f66;--warn:light-dark(#a8322f,#ffaaa0);--dark:#47303f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
 main{max-width:960px;margin:auto;padding:22px 16px 150px}
 h1{font-size:clamp(30px,8vw,42px);line-height:1.08;margin:0;font-weight:900;overflow-wrap:anywhere}h2{font-size:21px;line-height:1.2;margin:32px 0 10px;font-weight:800}
@@ -23,7 +23,7 @@ p{margin:6px 0;max-width:64ch}.soft{color:var(--soft)}.warn{color:var(--warn);fo
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:16px;background:var(--fill);padding:8px 14px;font-weight:700;cursor:pointer}
 button.main{background:var(--acc);color:#fff}button.text{background:none;padding-inline:6px;color:var(--soft)}
-input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;font-size:16px}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
 :focus-visible{outline:3px solid #8a63d2;outline-offset:2px}
 input[type=checkbox]{width:25px;height:25px;accent-color:var(--acc);margin:0;flex:none}
@@ -342,6 +342,8 @@ function start(saved){
   if(saved?.q)$('quick').value=saved.q;if(saved?.form)open(saved.form.k,saved.form.id,saved.form.v);
   navigator.storage?.persist?.().catch(()=>{});
 }
+/* Kein Zoomen mit zwei Fingern; iOS beachtet die Viewport-Angabe nicht überall */
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('quick').value,form:form&&{...form,v:read()}}));
 if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hot?.ready?hot.ready(start):start(hot?.data);
