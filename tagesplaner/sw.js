@@ -1,5 +1,5 @@
 // Macht die App offline nutzbar: zuerst Netz (neueste Version), sonst die gespeicherte Kopie.
-const PREFIX = 'tagesplaner-', CACHE = PREFIX + 'v5';
+const PREFIX = 'tagesplaner-', CACHE = PREFIX + 'v6';
 const FILES = ['./', 'ferien.js', 'nunito.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
