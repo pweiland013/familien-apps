@@ -2,7 +2,7 @@
 
 Kleine Web-Apps fürs Handy, ohne Konto und ohne Server.
 
-- [Tagesplaner](https://pweiland013.github.io/familien-apps/tagesplaner/): Aufgaben, Stundenplan, Hobbys und Tagesplan
+- [Tagesplaner](https://pweiland013.github.io/familien-apps/tagesplaner/): Aufgaben, Stundenplan, Hobbys und Tagesplan ([Anleitung](tagesplaner/README.md))
 - [Bücherregal](https://pweiland013.github.io/familien-apps/buecherregal/): eigene Bücher fotografieren, einräumen und dekorieren ([Widget fürs iPhone](buecherregal/widget/README.md))
 
 ## Regeln
