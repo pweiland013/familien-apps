@@ -1,0 +1,22 @@
+{
+  "name": "Mein Bücherregal",
+  "short_name": "Bücherregal",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3d1f17",
+  "theme_color": "#3d1f17",
+  "icons": [
+    {
+      "src": "symbole/teddy-mint-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "symbole/teddy-mint-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

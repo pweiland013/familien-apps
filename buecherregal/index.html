@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Mein Bücherregal</title>
-<meta name="claude:search" content="Ein digitales Bücherregal fürs Handy. Man fotografiert Buchrücken oder Buchdeckel, schneidet sie zu, stellt sie per Ziehen frei ins Holzregal, legt Charakterkarten davor und dekoriert mit Pflanzen, Kerzen oder Teddy. Holz, Rückwand, Wand, Lichterketten und eine mitwachsende Rankpflanze sind wählbar. Auch: virtual bookshelf, Bücherliste, Lesetagebuch.">
+<meta name="claude:search" content="Ein digitales Bücherregal fürs Handy. Man fotografiert Buchrücken oder Buchdeckel, schneidet sie zu, stellt sie per Ziehen frei ins Holzregal, legt Charakterkarten davor und dekoriert mit Pflanzen, Kerzen oder Teddy. Holz, Rückwand, Wand, Lichterketten und eine mitwachsende Rankpflanze sind wählbar. Mehrere Regale zum Durchwischen, mit zwei Fingern zoomen. Auch: virtual bookshelf, Bücherliste, Lesetagebuch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Bücherregal">
 <meta name="theme-color" content="#3d1f17">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+{const w=new URLSearchParams(location.search).get('symbol'),n=/^[a-z]+-[a-z]+$/.test(w||'')?w:'regal-rosa';
+document.write('<link rel="apple-touch-icon" href="symbole/'+n+'-180.png"><link rel="icon" href="symbole/'+n+'-180.png"><link rel="manifest" href="'+(n==='regal-rosa'?'manifest':'manifest-'+n)+'.webmanifest">')}
+</script>
 <style>
 /* Jeder Stil ist nur ein Satz Farben; neue Stile hier und in STILE ergänzen. --u = Pixel je Regal-Einheit (Regal ist 360 breit). */
 :root{--u:1px;color-scheme:dark;--font:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;--titel:ui-serif,"New York",Georgia,serif}
@@ -24,7 +25,7 @@ html,body{height:100%}
 body{margin:0;display:flex;flex-direction:column;background:var(--blatt);color:var(--ink);font:16px/1.45 var(--font);overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 14px;background:var(--feld);color:var(--ink)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within,.item:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label.gross:focus-within,.kacheln label:focus-within,.item:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .haupt{background:var(--acc);color:var(--accInk);font-weight:700}
 .nurlesen{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -35,7 +36,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-with
 #kopfzeile{flex:none;display:flex;align-items:baseline;gap:10px;padding:8px max(16px,calc(50% - 300px));background:var(--blatt);box-shadow:0 3px 12px rgba(0,0,0,.25);z-index:5}
 #name{flex:1;border:0;background:none;font:700 23px/1.2 var(--titel);color:var(--ink);padding:3px 0;border-radius:8px}
 #zahl{font-size:14px;font-weight:600;color:var(--leise);margin:0;white-space:nowrap}
-#szene{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch}
+#kopfzeile{flex-wrap:wrap}#kopfzeile #name::placeholder{color:var(--leise);opacity:1}
+#punkte{flex-basis:100%;display:flex;justify-content:center;align-items:center;margin:-4px 0 -6px}#punkte[hidden]{display:none}
+#punkte button{background:none;min-height:34px;min-width:26px;padding:0;display:grid;place-items:center;border-radius:10px}
+#punkte button::before{content:"";width:9px;height:9px;border-radius:5px;background:var(--leise);opacity:.55;transition:width .2s}
+#punkte button[aria-current=true]::before{width:24px;background:var(--acc);opacity:1}
+#punkte button.plus::before{content:"+";width:auto;height:auto;background:none;font-size:20px;line-height:1;opacity:1;color:var(--leise)}#punkte button.plus[aria-current=true]::before{color:var(--acc)}
+#punkte button.pfeil::before{content:"‹";width:auto;height:auto;background:none;font-size:26px;line-height:1;opacity:1}#punkte button.pfeil.re::before{content:"›"}#punkte button.pfeil{min-width:44px}
+#leer{display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;min-height:60vh;padding:20px;position:relative}#leer[hidden]{display:none}
+#leer div{width:210px;height:240px;border:4px dashed rgba(255,255,255,.75);border-radius:14px;background:linear-gradient(transparent 31%,rgba(255,255,255,.75) 31% 33%,transparent 33% 64%,rgba(255,255,255,.75) 64% 66%,transparent 66%)}
+#leer p{margin:0;padding:8px 14px;border-radius:12px;background:var(--blatt);max-width:300px}
+#leiste button:disabled{opacity:.35}
+#ganz{position:absolute;right:14px;bottom:100px;z-index:7;background:var(--blatt);box-shadow:0 4px 14px rgba(0,0,0,.4);font-weight:700}#ganz[hidden]{display:none}
+#raum{transform-origin:0 0}
+#szene.gezoomt{overflow:auto;touch-action:pan-x pan-y}#szene.gezoomt .item,#szene.gezoomt .fach{touch-action:pan-x pan-y}
+.fragen{display:grid;gap:8px}.fragen button{min-height:52px;font-size:16px}
+.suchfeld{margin-bottom:10px}.zeile em{margin-left:auto;padding-right:6px;font-size:14px;font-style:normal;font-weight:700;color:var(--acc);white-space:nowrap}[data-stil=hell] .zeile em{color:#c2402a}
+.regalzeile{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;gap:6px;margin-bottom:8px}.regalzeile button{padding:6px}.regalzeile button:first-child{text-align:left;padding:8px 14px}
+.symbole{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.symbole button{padding:0;background:none;border-radius:24%;border:4px solid transparent;overflow:hidden;aspect-ratio:1;min-height:0}.symbole button[aria-pressed=true]{border-color:var(--acc)}.symbole img{display:block;width:100%;border-radius:18%}
+.symbolweg h3{margin:14px 0 6px;font:700 17px/1.25 var(--titel)}.symbolweg ol{margin:0 0 12px;padding-left:22px}.symbolweg li{margin-bottom:4px}
+#szene{flex:1;touch-action:pan-y;overflow-y:auto;overflow-x:hidden;position:relative;-webkit-overflow-scrolling:touch}
 #raum{position:relative;min-height:100%;padding:16px 0 26px;overflow:hidden}
 #raum::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 420px at 50% 60px,rgba(255,244,220,.22),transparent),linear-gradient(transparent 55%,rgba(0,0,0,.3));pointer-events:none}
 #schrank{position:relative;width:min(95%,600px);margin:0 auto 22px}
@@ -85,19 +105,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-with
 #flug{position:fixed;z-index:50;pointer-events:none;filter:drop-shadow(0 14px 12px rgba(0,0,0,.45));cursor:grabbing}
 #hinweis{position:relative;width:min(94%,620px);margin:0 auto 12px;padding:10px 14px;border-radius:14px;background:var(--blatt);display:flex;gap:10px;align-items:center;font-size:14px;z-index:6}
 #hinweis p{margin:0;flex:1}
-#bretter{position:relative;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#bretter button{background:var(--blatt)}
+#bretter{position:relative;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#bretter[hidden],#schrank[hidden]{display:none}#bretter button{background:var(--blatt)}
 #leiste{flex:none;display:grid;grid-template-columns:repeat(2,1fr) 1.5fr repeat(2,1fr);gap:6px;padding:8px max(10px,calc(50% - 310px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--blatt);box-shadow:0 -4px 14px rgba(0,0,0,.2);z-index:4}
 #leiste button{padding:4px 2px;font-size:13px;font-weight:600;background:none;display:grid;justify-items:center;gap:1px;line-height:1.2}
 #leiste .haupt{background:var(--acc)}
 #leiste svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<header id="kopfzeile"><input id="name" aria-label="Name des Regals" maxlength="24" autocomplete="off"><p id="zahl"></p></header>
+<header id="kopfzeile"><input id="name" aria-label="Name des Regals" maxlength="24" autocomplete="off"><p id="zahl"></p><nav id="punkte" aria-label="Regale" hidden></nav></header>
 <main id="szene"><div id="raum">
  <div id="wandkette"></div>
  <div id="hinweis" hidden><p id="hinweisText"></p><button id="hinweisKnopf"></button></div>
  <div id="schrank"><div id="obenauf"></div><div id="korpus"><div id="rueck"></div><div class="wange"></div><div class="wange re"></div><div id="faecher"></div></div><canvas id="ranke" aria-hidden="true"></canvas></div>
- <div id="bretter"><button id="mehrBrett">Brett anbauen</button><button id="wenigerBrett">Leeres Brett abbauen</button><button id="widgetKnopf">Bild fürs Widget</button></div>
+ <div id="leer" hidden><div></div><p id="leerText">Hier ist noch Platz für ein weiteres Regal.</p><button class="haupt" id="neuesRegal">Neues Regal aufstellen</button></div>
+ <div id="bretter"><button id="mehrBrett">Brett anbauen</button><button id="wenigerBrett">Leeres Brett abbauen</button><button id="widgetKnopf">Bild fürs Widget</button><button id="regaleKnopf">Meine Regale</button></div>
 </div></main>
+<button id="ganz" hidden>Ganzes Regal</button>
 <nav id="leiste">
  <button data-auf="stil"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.3-2.5-.8-1.3 0-2.5 1.5-2.500H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><path d="M7.5 12h.01M9.5 7.800h.01M14.5 7.800h.01"/></svg>Stil</button>
  <button data-auf="deko"><svg viewBox="0 0 24 24"><path d="M7 14h10l-1.5 7h-7zM12 14V8M12 9c0-4-3-5-6-5 0 4 2 6 6 5zM12 11c0-3 2-5 6-5 0 4-2 6-6 5z"/></svg>Deko</button>
@@ -133,7 +155,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .knopfreihe{display:flex;flex-wrap:wrap;gap:8px}.knopfreihe>*{flex:1 1 auto}
 .gross{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:16px;margin-bottom:10px;font-size:17px;cursor:pointer;text-align:center;padding:8px 14px}
 .feld{display:flow-root;margin-bottom:12px;font-size:14px;font-weight:600}
-.feld input:not([type=range]),.feld textarea,#suche{display:block;width:100%;margin-top:4px;min-height:44px;padding:9px 12px;border:0;border-radius:12px;background:var(--feld);font-size:16px;font-weight:400}
+.feld input:not([type=range]),.feld textarea,#suche,.suchfeld{display:block;width:100%;margin-top:4px;min-height:44px;padding:9px 12px;border:0;border-radius:12px;background:var(--feld);font-size:16px;font-weight:400}
 .feld input[type=range]{display:block;width:100%;height:44px;accent-color:var(--acc)}
 fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font-weight:600;margin-bottom:5px}
 .wahl{display:flex;flex-wrap:wrap;gap:6px}.wahl button{flex:1 1 auto;padding:6px 10px;font-size:14px}.wahl button[aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:700}
@@ -151,16 +173,27 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font
 <dialog class="blatt" id="dNeu"><div class="kopf"><h2>Was kommt dazu?</h2><button data-zu>Schließen</button></div>
  <p class="leise">Fotografiere den Buchrücken oder die Vorderseite. Zuschneiden kommt danach, es darf also ruhig etwas drumherum zu sehen sein.</p>
  <label class="gross haupt">Foto machen oder auswählen<input type="file" id="foto" accept="image/*" class="nurlesen"></label>
+ <button class="gross" id="ausMeinen">Aus meinen Büchern</button>
  <button class="gross" id="ohneFoto">Ohne Foto eintragen</button>
  <p class="leise" style="margin-top:10px">Charakterkarten stehen vor den Büchern. Du kannst sie überall hinschieben.</p>
  <label class="gross" style="background:var(--feld)">Charakterkarte fotografieren<input type="file" id="fotoKarte" accept="image/*" class="nurlesen"></label></dialog>
+<dialog class="blatt" id="dAuswahl"><div class="kopf"><h2>Aus meinen Büchern</h2><button data-zu class="haupt">Fertig</button></div>
+ <p class="leise">Tippe an, was auch in dieses Regal soll. In den anderen Regalen bleibt alles, wie es ist.</p><input id="wahlSuche" type="search" placeholder="Titel oder Autor suchen" aria-label="Titel oder Autor suchen" autocomplete="off" class="suchfeld"><div id="wahlListe"></div></dialog>
+<dialog class="blatt" id="dFrage"><div class="kopf"><h2 id="fTitel"></h2></div><p id="fText"></p><div class="fragen" id="fKnoepfe"></div></dialog>
+<dialog class="blatt" id="dRegale"><div class="kopf"><h2>Meine Regale</h2><button data-zu>Schließen</button></div><div id="regalListe"></div><button class="gross" id="regalPlus">Neues Regal aufstellen</button></dialog>
+<dialog class="blatt" id="dAufstellen"><div class="kopf"><h2>Neues Regal</h2><button data-zu>Abbrechen</button></div>
+ <label class="feld">Name, wenn du magst<input id="nName" maxlength="24" autocomplete="off" placeholder="zum Beispiel Ungelesen"></label>
+ <fieldset><legend>Womit fängst du an?</legend><div class="wahl" id="nStart"></div></fieldset>
+ <fieldset id="nStilFeld"><legend>Welcher Stil?</legend><div class="kacheln zwei" id="nStil"></div></fieldset>
+ <p class="leise" id="nKopieText" hidden>Bücher, Karten und Deko stehen danach auch im neuen Regal. Du kannst dort alles umstellen, ohne dass sich das alte ändert.</p>
+ <button class="gross haupt" id="nFertig">Aufstellen</button></dialog>
 <dialog class="blatt" id="dDeko"><div class="kopf"><h2>Etwas dazustellen</h2><button data-zu>Schließen</button></div><div class="gitter" id="dekoWahl"></div></dialog>
 <dialog class="blatt" id="dStil"><div class="kopf"><h2>Dein Regal gestalten</h2><button data-zu>Schließen</button></div><div id="reiter"></div><p class="leise" id="stilText"></p><div class="wahl" id="stilZusatz" style="margin-bottom:12px"></div><div class="kacheln" id="stilWahl"></div></dialog>
 <dialog class="blatt" id="dListe"><div class="kopf"><h2>Alle Bücher</h2><button data-zu>Schließen</button></div>
  <input id="suche" type="search" placeholder="Titel oder Autor suchen" aria-label="Titel oder Autor suchen" autocomplete="off">
  <div class="wahl" id="filter" style="margin:10px 0"></div><div id="treffer"></div></dialog>
 <dialog class="blatt" id="dSicher"><div class="kopf"><h2>Regal sichern</h2><button data-zu>Schließen</button></div>
- <p>Dein Regal ist nur auf diesem Gerät gespeichert. Mit einer Sicherung kannst du es auf ein neues Handy mitnehmen.</p>
+ <p>Deine Regale sind nur auf diesem Gerät gespeichert. Mit einer Sicherung kannst du sie auf ein neues Handy mitnehmen.</p>
  <button class="gross haupt" id="export">Sicherung speichern</button>
  <label class="gross" style="background:var(--feld)">Sicherung laden<input type="file" id="import" accept=".json,application/json" class="nurlesen"></label>
  <div id="importFrage" hidden><p id="importText"></p><div class="knopfreihe"><button id="importNein">Abbrechen</button><button class="haupt" id="importJa">Ersetzen</button></div></div></dialog>
@@ -168,6 +201,7 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font
  <img id="bVorschau" alt="Foto des Buchs">
  <label class="feld">Titel<input id="bTitel" maxlength="120" autocomplete="off"></label>
  <label class="feld">Autorin oder Autor<input id="bAutor" maxlength="120" autocomplete="off"></label>
+ <p class="leise" id="bAuch" hidden></p>
  <fieldset style="clear:both"><legend>Lesestand</legend><div class="wahl" id="bStatus"></div></fieldset>
  <fieldset id="bLesen"><legend>Wie weit bist du?</legend><div class="seiten">Seite <input id="bSeiteJetzt" inputmode="numeric" maxlength="5" aria-label="Aktuelle Seite" autocomplete="off"> von <input id="bSeiten" inputmode="numeric" maxlength="5" aria-label="Seiten insgesamt" autocomplete="off"><span id="bProzent"></span></div><div class="balken"><i id="bBalken"></i></div><button class="haupt" id="bFertig" hidden>Fertig gelesen!</button></fieldset>
  <fieldset><legend>Bewertung</legend><div class="wahl sterne" id="bSterne"></div></fieldset>
@@ -188,7 +222,7 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;font-size:14px;font
  <fieldset><legend>Welches Brett?</legend><div class="wahl" id="wBrett"></div></fieldset>
  <fieldset id="wSeiteFeld"><legend>Welcher Ausschnitt?</legend><div class="wahl" id="wSeite"></div></fieldset>
  <button class="gross haupt" id="wSichern">Bild sichern</button>
- <p class="leise">Für das Widget mit Scriptable: Wähle im Teilen-Menü „In Dateien sichern“, dann iCloud Drive und den Ordner Scriptable. Gibt es das Bild dort schon, tippe auf „Ersetzen“. Das Widget zeigt das neue Bild nach einer Weile von selbst.</p></dialog>
+ <p class="leise">Das Bild zeigt das Regal, das du gerade offen hast. Für das Widget mit Scriptable: Wähle im Teilen-Menü „In Dateien sichern“, dann iCloud Drive und den Ordner Scriptable. Gibt es das Bild dort schon, tippe auf „Ersetzen“. Das Widget zeigt das neue Bild nach einer Weile von selbst.</p></dialog>
 <dialog class="blatt" id="dDing"><div class="kopf"><h2 id="gKopf">Deko</h2><button data-zu class="haupt">Fertig</button></div>
  <div class="regler" id="gGroesseFeld"><p><label for="gGroesse">Größe</label><output id="gGroesseAus"></output></p><div><button data-um="gGroesse" data-d="-1" aria-label="Größe kleiner">−</button><input type="range" id="gGroesse" min="0" max="100" step="1"><button data-um="gGroesse" data-d="1" aria-label="Größe größer">+</button></div></div>
  <div class="knopfreihe"><button id="gSpiegel">Umdrehen</button><button class="weg-knopf" id="gWeg">Wegräumen</button></div></dialog>
@@ -260,7 +294,7 @@ const DEKO={'monstera':{t:"Monstera",b:88.9,h:114,g:'Pflanzen'},
  'tasse':{t:"Teetasse",b:63.5,h:38,g:'Schönes'},
  'kuerbis':{t:"Kürbis",b:60.0,h:50,g:'Schönes'}};
 const V={"l_blau": 0.487, "l_gelb": 0.487, "l_gruen": 0.487, "l_lamp1": 0.973, "l_lamp2": 0.973, "l_lamp3": 0.973, "l_pink": 0.487, "l_rot": 0.487, "l_stern": 0.92, "l_warm": 0.7, "r_efeu1": 0.973, "r_efeu2": 0.927, "r_efeu3": 1.007, "r_glyz1": 0.518, "r_glyzblatt": 0.607, "r_kirsch1": 1.0, "r_kirsch2": 0.86, "r_kirschblatt": 0.607, "r_rosblatt": 0.76, "r_rose1": 0.967, "r_rose2": 0.933, "r_wein1": 1.154, "r_wein2": 1.154, "r_wein3": 1.145, "r_zauber1": 0.767, "r_zauber2": 0.633, "r_zauber3": 0.927}; // Seitenverhältnis Breite/Höhe
-const pfad=n=>`bilder/${n}.webp`, bildVon=i=>bilder[i.id]||(i.demo?pfad('karte'):'');
+const pfad=n=>`bilder/${n}.webp`, bildVon=i=>bilder[i.bid]||(i.demo?pfad('karte'):'');
 const dMin=t=>DEKO[t].h*.5, dMax=t=>Math.min(150,DEKO[t].h*1.7);
 
 /* ---------- Speicher: alles in IndexedDB auf diesem Gerät ---------- */
@@ -268,13 +302,27 @@ let db=null; const bilder={};
 const oeffne=()=>new Promise((ok,no)=>{const r=indexedDB.open('buecherregal',1);r.onupgradeneeded=()=>{r.result.createObjectStore('daten');r.result.createObjectStore('bilder')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(name,f)=>new Promise((ok,no)=>{const t=db.transaction(name,'readwrite'),r=f(t.objectStore(name));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)});
 const speicherFehler=()=>zeigHinweis('Speichern hat nicht geklappt. Mach am besten gleich eine Sicherung.','Sichern',()=>auf('dSicher'));
-const merke=()=>{if(db)tx('daten',s=>s.put(structuredClone(z),'regal')).catch(speicherFehler)};
+/* G = alles, z = das gezeigte Regal. Jedes Stück hat eine eigene id und eine bid: gleiche bid = dasselbe Buch in mehreren Regalen.
+   Foto (bilder[bid]) und die Felder in TEILEN gelten überall; Platz, Größe und Haltung nur im jeweiligen Regal. lager = Bücher ohne Regal. */
+let G,z,blick=0;
+const TEILEN={buch:['titel','autor','status','sterne','notiz','seite1','seiten','farbe'],karte:['titel','notiz'],deko:[]};
+const ueberall=()=>[...G.regale.flatMap(r=>r.items),...G.lager];
+const mitRegal=(r,f)=>{const a=z;z=r;try{return f()}finally{z=a}};
+const woSonst=i=>G.regale.filter(r=>r!==z&&r.items.some(o=>o.bid===i.bid));
+const regalName=r=>r.name||'Regal '+(G.regale.indexOf(r)+1);
+const bgKey=(art,r=z)=>'bg-'+art+'-'+r.id;
+function abgleichen(){const m=new Map(z.items.map(i=>[i.bid,i]));for(const o of ueberall()){const i=m.get(o.bid);if(i&&i!==o)for(const k of TEILEN[i.art])o[k]=i[k]}}
+const merke=()=>{abgleichen();G.blick=Math.min(blick,G.regale.length-1);if(db)tx('daten',s=>s.put(structuredClone(G),'regal')).catch(speicherFehler)};
+function aufV3(a){ // ein einzelnes Regal (Version 1 und 2) wird das erste von mehreren
+ if(a.regale)return a;aufV2(a);const id='r'+neueId();for(const i of a.items)i.bid??=i.id;return{v:3,blick:0,lager:[],regale:[{id,name:a.name,stil:a.stil,look:a.look,reihen:a.reihen,items:a.items}],alt:id}}
+function bilderV3(g,b){if(!g.alt)return[];const neu=[];for(const art of ['rueck','wand'])if(b['bg-'+art]){b['bg-'+art+'-'+g.alt]=b['bg-'+art];delete b['bg-'+art];neu.push('bg-'+art+'-'+g.alt)}delete g.alt;return neu}
 const merkeBild=(id,url)=>{bilder[id]=url;return db?tx('bilder',s=>s.put(url,id)).catch(speicherFehler):null};
 
 let nr=0; const neueId=()=>Date.now().toString(36)+(nr++).toString(36)+Math.random().toString(36).slice(2,6);
-const buch=(o)=>({id:neueId(),art:'buch',seite:'ruecken',titel:'',autor:'',status:'gelesen',sterne:0,notiz:'',seite1:0,seiten:0,pose:'gerade',farbe:FARBEN[Math.floor(Math.random()*FARBEN.length)],b:28,h:124,reihe:0,x:0,y:0,...o});
-const ding=(t,o)=>({id:neueId(),art:'deko',typ:t,b:DEKO[t].b,h:DEKO[t].h,spiegel:false,reihe:0,x:0,y:0,...o});
-const karte=o=>({id:neueId(),art:'karte',titel:'',notiz:'',dreh:0,b:46,h:66,reihe:0,x:0,y:0,...o});
+const mitBid=i=>(i.bid??=i.id,i);
+const buch=(o)=>mitBid({id:neueId(),art:'buch',seite:'ruecken',titel:'',autor:'',status:'gelesen',sterne:0,notiz:'',seite1:0,seiten:0,pose:'gerade',farbe:FARBEN[Math.floor(Math.random()*FARBEN.length)],b:28,h:124,reihe:0,x:0,y:0,...o});
+const ding=(t,o)=>mitBid({id:neueId(),art:'deko',typ:t,b:DEKO[t].b,h:DEKO[t].h,spiegel:false,reihe:0,x:0,y:0,...o});
+const karte=o=>mitBid({id:neueId(),art:'karte',titel:'',notiz:'',dreh:0,b:46,h:66,reihe:0,x:0,y:0,...o});
 function beispiel(){
  const p=[['Der Mond im Glas',0,30,132],['Sieben Türen',5,24,120],['Kapitän Nebel',4,34,138],['Haselnusswinter',1,26,126]].map(([t,f,b,h],i)=>buch({titel:t,farbe:FARBEN[f],b,h,x:8+[0,30,54,88][i],sterne:[5,4,0,3][i],status:i===2?'lese':'gelesen',seite1:i===2?126:0,seiten:i===2?300:0,probe:1}));
  return{v:2,name:'Mein Bücherregal',stil:'gemuetlich',look:{...VORLAGE.gemuetlich,ranke:'efeu'},reihen:3,items:[
@@ -293,7 +341,7 @@ function aufV2(a){ // Regale aus der ersten Version übernehmen
  if(a.v>=2)return a;a.v=2;a.look={...VORLAGE[a.stil]||VORLAGE.gemuetlich,ranke:'efeu'};
  for(const i of a.items)if(i.art==='deko'){const f=(i.g||100)/100,d=DEKO[i.typ];i.h=d.h*f;i.b=d.b*f;delete i.g}else{i.seite1??=0;i.seiten??=0}
  return a}
-let z;
+
 
 /* ---------- Regalphysik: x/y in Einheiten, y = Höhe über dem Brett ---------- */
 function mass(i){if(i.art==='karte')return{b:i.b,h:i.h};const w=(i.art==='buch'?POSEN[i.pose][1]:0)*Math.PI/180,c=Math.abs(Math.cos(w)),s=Math.abs(Math.sin(w));return{b:i.b*c+i.h*s,h:i.h*c+i.b*s}}
@@ -348,7 +396,7 @@ function innen(i){
 const tex=(n,t)=>`url("${pfad(n+'_'+t)}")`;
 function flaeche(e,w,art){ // Farbe, Holz, Tapete oder eigenes Foto auf eine Fläche legen
  let b,g='',f='',m='';
- if(w==='holz'){b=tex(z.look.holz,'r');g=art==='rueck'?'100% auto':'cover'}else if(w==='foto'){b=`url("${bilder['bg-'+art]||''}")`;g='cover'}
+ if(w==='holz'){b=tex(z.look.holz,'r');g=art==='rueck'?'100% auto':'cover'}else if(w==='foto'){b=`url("${bilder[bgKey(art)]||''}")`;g='cover'}
  else if(TAPETE[w]){b=`url("${pfad(w)}")`;g=w==='sterne'||w==='wald'?'cover':'330px auto'}else{b=`url("${pfad('putz')}")`;g='380px auto';f=w;m='multiply'}
  Object.assign(e.style,{backgroundImage:b,backgroundSize:g,backgroundColor:f,backgroundBlendMode:m,backgroundPosition:'50% 0'})}
 function kette(ziel,breite,top,skal){ // Lichterkette mit Durchhang
@@ -367,8 +415,8 @@ function regalstil(){const s=$('schrank'),l=z.look;document.documentElement.data
  if(l.wo!=='wand')document.querySelectorAll('.brett').forEach((e,k,a)=>{if(k<a.length-1&&(k===0||l.wo!=='regal'))kette(e,380,'70%',u)});
  if(l.wo==='wand'||l.wo==='alle'){const b=$('raum').clientWidth/($('schrank').clientWidth/380);kette($('wandkette'),b,'0',u)}
  ranke()}
-function zeichne(neu){
- $('name').value=z.name;const alle=z.items.filter(i=>i.art==='buch');$('zahl').textContent=alle.length===1?'1 Buch':alle.length+' Bücher';
+function zeichne(neu){punkte();if(blick>=G.regale.length)return leereSeite();$('schrank').hidden=$('bretter').hidden=false;$('leer').hidden=true;einheit();$('name').disabled=false;document.querySelectorAll('#leiste button').forEach(b=>b.disabled=false);
+ $('name').value=z.name;$('name').placeholder=G.regale.length>1?'Ohne Namen':'Mein Bücherregal';const alle=z.items.filter(i=>i.art==='buch');$('zahl').textContent=alle.length===1?'1 Buch':alle.length+' Bücher';
  const f=$('faecher'),o=$('obenauf');f.replaceChildren();o.replaceChildren();
  const oh=Math.max(0,...z.items.filter(i=>i.reihe===-1).map(i=>i.y+mass(i).h));$('schrank').style.setProperty('--ho',Math.max(z.look.wo==='wand'||z.look.wo==='alle'?96:64,oh+(z.look.wo==='wand'||z.look.wo==='alle'?44:10)));
  for(let r=-1;r<z.reihen;r++){const d=document.createElement('div');d.className='fach'+(r<0?' oben':'');d.dataset.r=r;d.innerHTML=r<0?'':'<div class="innenlicht"></div><div class="boden"></div>';
@@ -378,7 +426,7 @@ function zeichne(neu){
   const b=document.createElement('div');b.className='brett';if(r<0)o.append(d,b);else f.append(d,b)}
  $('wenigerBrett').hidden=z.reihen<2||z.items.some(i=>i.reihe===z.reihen-1);
  regalstil();
- if(z.items.some(i=>i.probe))zeigHinweis('Das sind Beispiele. Halte etwas kurz fest, um es zu verschieben.','Leer anfangen',()=>{z.items=z.items.filter(i=>!i.probe);for(let r=-1;r<z.reihen;r++)setzen(r);$('hinweis').hidden=true;zeichne();merke()})}
+ if(z.items.some(i=>i.probe))zeigHinweis('Das sind Beispiele. Halte etwas kurz fest, um es zu verschieben.','Leer anfangen',()=>{z.items=z.items.filter(i=>!i.probe);for(let r=-1;r<z.reihen;r++)setzen(r);$('hinweis').hidden=true;zeichne();merke()});else if($('hinweisKnopf').textContent==='Leer anfangen')$('hinweis').hidden=true}
 
 /* ---------- Rankpflanze: wächst mit jedem gelesenen Buch einmal um das Regal ---------- */
 const spr={};const sprite=n=>spr[n]??=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=pfad(n)});
@@ -404,20 +452,80 @@ async function ranke(){const nr=++rankeNr,c=$('ranke'),R=RANKE[z.look.ranke];if(
  if(Math.abs(ziel-ab)<1||matchMedia('(prefers-reduced-motion:reduce)').matches){mal(ziel);return}
  const t0=performance.now(),d=Math.min(2600,700+Math.abs(ziel-ab)*3);const lauf=t=>{if(nr!==rankeNr)return;const p=klemm((t-t0)/d,0,1);mal(ab+(ziel-ab)*(1-(1-p)**3));if(p<1)requestAnimationFrame(lauf)};requestAnimationFrame(lauf)}
 function zeigHinweis(t,k,f){$('hinweis').hidden=false;$('hinweisText').textContent=t;$('hinweisKnopf').textContent=k;$('hinweisKnopf').onclick=f}
-const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty('--u',$('schrank').clientWidth/380+'px');if(z)regalstil()});ro.observe($('raum'));
+const einheit=()=>{const b=$('schrank').clientWidth;if(b)document.documentElement.style.setProperty('--u',b/380+'px');return b};
+const ro=new ResizeObserver(()=>{if(einheit()&&z)regalstil()});ro.observe($('raum'));
+
+/* ---------- Mehrere Regale: wischen, Punkte, neues Regal ---------- */
+function punkte(){const n=G.regale.length,p=$('punkte');p.hidden=n<2&&blick<n;p.innerHTML=`<button class="pfeil" data-n="${blick-1}" aria-label="Voriges Regal" ${blick?'':'style="visibility:hidden"'}></button>`+G.regale.map((r,k)=>`<button data-n="${k}" aria-label="${esc(regalName(r))}" aria-current="${k===blick}"></button>`).join('')+`<button class="plus" data-n="${n}" aria-label="Neues Regal" aria-current="${blick===n}"></button><button class="pfeil re" data-n="${blick+1}" aria-label="Nächstes Regal" ${blick<n?'':'style="visibility:hidden"'}></button>`}
+$('punkte').onclick=e=>{const b=e.target.closest('button');if(b)geheZu(+b.dataset.n)};
+function leereSeite(){$('schrank').hidden=$('bretter').hidden=true;$('leer').hidden=false;$('hinweis').hidden=true;$('name').value='';$('name').placeholder='Neues Regal';$('name').disabled=true;$('zahl').textContent='';document.querySelectorAll('#leiste button').forEach(b=>b.disabled=true);document.querySelectorAll('.kette').forEach(e=>e.remove());rankeNr++}
+let wechselt=false;
+async function geheZu(n,sofort){if(wechselt||n<0||n>G.regale.length||n===blick)return federn();wechselt=true;zoomAus();const r=$('raum'),ri=n>blick?-1:1,b=$('szene').clientWidth,ruhig=sofort||matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!ruhig){r.style.transition='transform .2s ease-in,opacity .2s';r.style.transform=`translateX(${ri*b}px)`;r.style.opacity=.2;await new Promise(o=>setTimeout(o,210))}
+ blick=n;if(n<G.regale.length)z=G.regale[n];laenge=null;schau=0;$('szene').scrollTop=0;zeichne();if(n<G.regale.length)merke();
+ if(!ruhig){r.style.transition='none';r.style.transform=`translateX(${-ri*b*.7}px)`;r.offsetWidth;r.style.transition='transform .28s cubic-bezier(.2,.8,.3,1),opacity .28s';r.style.transform='';r.style.opacity='';await new Promise(o=>setTimeout(o,290))}
+ r.style.transition=r.style.transform=r.style.opacity='';wechselt=false}
+function federn(){const r=$('raum');if(!r.style.transform||zo>1||wechselt)return;r.style.transition='transform .25s';r.style.transform='translateX(0)';setTimeout(()=>{if(!wechselt&&zo===1)r.style.transition=r.style.transform=''},260)}
+let nStart='leer',nStil='';
+function aufstellen(){nStart='leer';nStil='';$('nName').value='';const q=z;
+ const zeig=()=>{$('nStilFeld').hidden=nStart!=='leer';$('nKopieText').hidden=nStart==='leer';$('nFertig').disabled=nStart==='leer'&&!nStil;$('nFertig').style.opacity=$('nFertig').disabled?.45:1};
+ knoepfe($('nStart'),{leer:'Leeres Regal',kopie:'Kopie von '+regalName(q)},nStart,w=>{nStart=w;zeig()});
+ const stile=()=>$('nStil').innerHTML=stilKacheln(nStil);stile();$('nStil').onclick=e=>{const b=e.target.closest('button');if(b){nStil=b.dataset.w;stile();zeig()}};zeig();auf('dAufstellen')}
+$('neuesRegal').onclick=$('regalPlus').onclick=aufstellen;
+$('nFertig').onclick=async()=>{const q=z,id='r'+neueId(),name=$('nName').value.trim();let n;
+ if(nStart==='kopie'){n={...structuredClone(q),id,name};delete n.probe;for(const i of n.items){i.id=neueId()}for(const a of ['rueck','wand'])if(bilder[bgKey(a,q)])merkeBild(bgKey(a,n),bilder[bgKey(a,q)])}
+ else n={id,name,stil:nStil,look:{...VORLAGE[nStil],ranke:{gemuetlich:'efeu',hell:'kirsche',magisch:'zauber',bunt:'glyzinie'}[nStil]},reihen:3,items:[]};
+ G.regale.push(n);$('dAufstellen').close();if(blick===G.regale.length-1){z=n;laenge=null;zeichne();merke()}else await geheZu(G.regale.length-1)};
+$('regaleKnopf').onclick=()=>{regalListe();auf('dRegale')};
+function regalListe(){$('regalListe').innerHTML=G.regale.map((r,k)=>`<div class="regalzeile"><button data-t="zeig" data-n="${k}"><b>${esc(regalName(r))}</b><br><small>${(n=>n===1?'1 Buch':n+' Bücher')(r.items.filter(i=>i.art==='buch').length)}</small></button><button data-t="hoch" data-n="${k}" aria-label="Nach vorn" ${k?'':'disabled style="opacity:.3"'}>↑</button><button data-t="runter" data-n="${k}" aria-label="Nach hinten" ${k<G.regale.length-1?'':'disabled style="opacity:.3"'}>↓</button><button data-t="weg" data-n="${k}" aria-label="Regal löschen" class="weg-knopf" ${G.regale.length>1?'':'disabled style="opacity:.3"'}>✕</button></div>`).join('')}
+$('regalListe').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=+b.dataset.n,t=b.dataset.t,R=G.regale;
+ if(t==='zeig'){$('dRegale').close();geheZu(n);return}
+ if(t==='weg'){const r=R[n];frage(regalName(r)+' löschen?','Die Bücher und Karten bleiben unter „Aus meinen Büchern“ erhalten. Die Deko in diesem Regal verschwindet.',[['Regal löschen',()=>{const vor=sichere();for(const i of r.items)if(i.art!=='deko'&&!i.probe)insLager(i,r);R.splice(n,1);blick=Math.min(blick>n?blick-1:blick,R.length-1);z=R[blick];laenge=null;zeichne();merke();toast('Regal gelöscht.',()=>zurueck(vor))},'weg-knopf']]);return}
+ const m=n+(t==='hoch'?-1:1);[R[n],R[m]]=[R[m],R[n]];blick=R.indexOf(z);punkte();merke();regalListe()};
+const sichere=()=>({g:structuredClone(G),blick}),zurueck=v=>{G=v.g;blick=v.blick;z=G.regale[Math.min(blick,G.regale.length-1)];laenge=null;zeichne();merke()};
+function insLager(i,r){if(!G.regale.some(q=>q!==r&&q.items.some(o=>o.bid===i.bid))&&!G.lager.some(o=>o.bid===i.bid))G.lager.push(i)}
+function frage(titel,text,knoepfe_,abbruch='Abbrechen'){$('fTitel').textContent=titel;$('fText').textContent=text;$('fKnoepfe').innerHTML=knoepfe_.map(([t,,k],n)=>`<button data-n="${n}" class="${k||''}">${esc(t)}</button>`).join('')+`<button data-n="x">${esc(abbruch)}</button>`;
+ $('fKnoepfe').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dFrage').close();knoepfe_[+b.dataset.n]?.[1]()};auf('dFrage')}
+
+/* ---------- Dasselbe Buch in weitere Regale stellen ---------- */
+const meine=()=>[...new Map(ueberall().filter(i=>i.art!=='deko').reverse().map(i=>[i.bid,i])).values()];
+function hinstellen(q){const n={...structuredClone(q),id:neueId(),reihe:0,x:0,y:0};delete n.probe;if(n.art==='buch'){n.pose='gerade';einraeumen(n)}else{n.dreh=0;const o=z.items.filter(i=>i.art==='buch').reverse().find(i=>i.seite==='vorn')||z.items.find(i=>i.art==='buch');legKarte(n,o?.reihe??0,o?o.x+mass(o).b*.55:20,0)}G.lager=G.lager.filter(i=>i.bid!==n.bid);return n}
+function auswahl(){const s=$('wahlSuche').value.toLowerCase().trim(),l=meine().filter(i=>(i.titel+' '+(i.autor||'')).toLowerCase().includes(s)).sort((a,b)=>(b.art==='buch')-(a.art==='buch')||(a.titel||'~').localeCompare(b.titel||'~','de'));
+ $('wahlListe').innerHTML=l.map(i=>{const hier=z.items.some(o=>o.bid===i.bid),wo=G.regale.filter(r=>r.items.some(o=>o.bid===i.bid)).map(regalName).join(', ');return `<button class="zeile" data-b="${esc(i.bid)}" ${hier?'disabled style="opacity:.6"':''}><span class="bild"></span><span><b>${esc(i.titel||(i.art==='karte'?'Karte ohne Namen':'Ohne Titel'))}</b><small>${esc((i.art==='karte'?'Charakterkarte, ':'')+(wo?'steht in: '+wo:'steht in keinem Regal'))}</small></span><em>${hier?'steht hier':'+'}</em></button>`}).join('')||'<p class="leise">Hier ist noch nichts dabei.</p>';bildchen($('wahlListe'),l)}
+const bildchen=(el,l)=>el.querySelectorAll('.bild').forEach((e,k)=>{const i=l[k],f=bildVon(i);if(f)e.style.backgroundImage=`url("${f}")`;else e.style.background=i.farbe});
+$('ausMeinen').onclick=()=>{$('wahlSuche').value='';auswahl();auf('dAuswahl')};$('wahlSuche').oninput=auswahl;
+$('wahlListe').onclick=e=>{const b=e.target.closest('.zeile');if(!b||b.disabled)return;const q=meine().find(i=>i.bid===b.dataset.b);if(!q)return;hinstellen(q);zeichne();merke();auswahl()};
+function fragUmzug(i){const ziele=G.regale.filter(r=>r!==z).sort((a,b)=>/^(?!.*un)gelesen/i.test(b.name)-/^(?!.*un)gelesen/i.test(a.name));if(!ziele.length)return;const von=z;
+ frage('Fertig gelesen!',`Soll „${i.titel||'das Buch'}“ in ein anderes Regal umziehen?`,ziele.map((r,n)=>[r.items.some(o=>o.bid===i.bid)?`Nur noch in ${regalName(r)}`:`Nach ${regalName(r)}`,()=>{const vor=sichere();if(!r.items.some(o=>o.bid===i.bid))mitRegal(r,()=>hinstellen(i));von.items=von.items.filter(o=>o!==i);setzen(i.reihe);for(const k of karten())if(k.y&&!dahinter(k))k.y=0;zeichne();merke();toast('Umgezogen nach '+regalName(r)+'.',()=>zurueck(vor))},n?'':'haupt']),'Bleibt hier')}
+
+/* ---------- Zoomen mit zwei Fingern, nur im Regal ---------- */
+let zo=1,kneif=null,wisch=null;
+function zoom(s,cx,cy,px=cx,py=cy){const e=$('szene'),r=$('raum'),q=e.getBoundingClientRect(),X=(e.scrollLeft+cx-q.left)/zo,Y=(e.scrollTop+cy-q.top)/zo;zo=klemm(s,1,5);if(zo<1.04)zo=1;r.style.transition='';r.style.transform=zo>1?`scale(${zo})`:'';e.classList.toggle('gezoomt',zo>1);$('ganz').hidden=zo===1;e.scrollLeft=zo>1?X*zo-(px-q.left):0;e.scrollTop=Y*zo-(py-q.top)}
+function zoomAus(){if(zo>1)zoom(1,innerWidth/2,innerHeight/2)}
+$('ganz').onclick=zoomAus;
+const paar=e=>{const [a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}};
+$('szene').addEventListener('touchstart',e=>{if(e.touches.length===2&&!zug?.an&&blick<G.regale.length){ende(false);if(wisch?.an)federn();wisch=null;const p=paar(e);kneif={d:p.d,s:zo,x:p.x,y:p.y};e.preventDefault()}else if(e.touches.length===1)wisch={x:e.touches[0].clientX,y:e.touches[0].clientY,an:false}},{passive:false});
+$('szene').addEventListener('touchmove',e=>{if(kneif&&e.touches.length===2){e.preventDefault();const p=paar(e);zoom(kneif.s*p.d/kneif.d,kneif.x,kneif.y,p.x,p.y);kneif.x=p.x;kneif.y=p.y;letzterZug=Date.now();return}
+ if(!wisch||zug?.an||zo>1||wechselt||e.touches.length>1)return;const dx=e.touches[0].clientX-wisch.x,dy=e.touches[0].clientY-wisch.y;
+ if(!wisch.an){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){wisch=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;wisch.an=true;ende(false)}
+ if(e.cancelable)e.preventDefault();letzterZug=Date.now();wisch.dx=dx;const zu=dx>0&&!blick||dx<0&&blick>=G.regale.length;$('raum').style.transition='none';$('raum').style.transform=`translateX(${zu?dx*.2:dx}px)`},{passive:false});
+for(const t of ['touchend','touchcancel'])$('szene').addEventListener(t,e=>{if(e.touches.length<2)kneif=null;if(e.touches.length)return;const w=wisch;wisch=null;if(!w?.an)return;letzterZug=Date.now();if(t==='touchend'&&Math.abs(w.dx)>Math.min(90,innerWidth*.2))geheZu(blick+(w.dx<0?1:-1));else federn()});
+let tipp=0;$('szene').addEventListener('click',e=>{if(e.target.closest('.item,button,input')||Date.now()-letzterZug<300||blick>=G.regale.length)return;if(Date.now()-tipp<330){tipp=0;if(zo>1)zoomAus();else zoom(2.2,e.clientX,e.clientY)}else tipp=Date.now()});
+$('szene').addEventListener('wheel',e=>{if(!e.ctrlKey||blick>=G.regale.length)return;e.preventDefault();zoom(zo*Math.exp(-e.deltaY*.01),e.clientX,e.clientY)},{passive:false});
+for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
 
 /* ---------- Ziehen: Finger kurz halten, Maus sofort ---------- */
 let zug=null;
 const elVon=id=>document.querySelector(`.item[data-id="${id}"]`);
-function start(){const i=finde(zug.id),e=elVon(zug.id),r=e.getBoundingClientRect(),f=document.createElement('div');f.id='flug';f.style.width=r.width+'px';f.style.height=r.height+'px';f.append(innen(i));document.body.append(f);e.classList.add('weg');
- zug.dx=zug.x-r.left;zug.dy=zug.y-r.top+(zug.finger?14:0);zug.w=r.width;zug.h=r.height;zug.an=true;navigator.vibrate?.(12);bewege();zug.takt=setInterval(()=>{const s=$('szene'),q=s.getBoundingClientRect();if(zug.y<q.top+60)s.scrollTop-=9;else if(zug.y>q.bottom-50)s.scrollTop+=9;else return;bewege()},16)}
+function start(){const i=finde(zug.id),e=elVon(zug.id),r=e.getBoundingClientRect(),f=document.createElement('div');f.id='flug';f.style.width=r.width+'px';f.style.height=r.height+'px';f.style.setProperty('--u',r.width/mass(i).b+'px');f.append(innen(i));document.body.append(f);e.classList.add('weg');
+ zug.dx=zug.x-r.left;zug.dy=zug.y-r.top+(zug.finger?14:0);zug.w=r.width;zug.h=r.height;zug.an=true;navigator.vibrate?.(12);bewege();zug.takt=setInterval(()=>{const s=$('szene'),q=s.getBoundingClientRect();if(zug.y<q.top+60)s.scrollTop-=9;else if(zug.y>q.bottom-50)s.scrollTop+=9;else if(zo>1&&zug.x<q.left+40)s.scrollLeft-=9;else if(zo>1&&zug.x>q.right-40)s.scrollLeft+=9;else return;bewege()},16)}
 function bewege(){const l=zug.x-zug.dx,t=zug.y-zug.dy,f=$('flug');f.style.left=l+'px';f.style.top=t+'px';const my=t+zug.h*.6;let best=null,ab=1e9;
  document.querySelectorAll('.fach').forEach(e=>{const r=e.getBoundingClientRect(),d=my<r.top?r.top-my:my>r.bottom?my-r.bottom:0;if(d<ab){ab=d;best=e}});
- document.querySelectorAll('.ziel').forEach(e=>e!==best&&e.classList.remove('ziel'));best.classList.add('ziel');zug.fach=best;const q=best.getBoundingClientRect(),e=best.clientWidth/B;zug.rx=(l-q.left)/e;zug.ry=(q.bottom-t-zug.h)/e}
+ document.querySelectorAll('.ziel').forEach(e=>e!==best&&e.classList.remove('ziel'));best.classList.add('ziel');zug.fach=best;const q=best.getBoundingClientRect(),e=q.width/B;zug.rx=(l-q.left)/e;zug.ry=(q.bottom-t-zug.h)/e}
 function ende(ablegen){if(!zug)return;clearTimeout(zug.uhr);clearInterval(zug.takt);const q=zug;zug=null;if(!q.an)return;$('flug')?.remove();document.querySelectorAll('.ziel').forEach(e=>e.classList.remove('ziel'));
  if(ablegen){const i=finde(q.id),r=+q.fach.dataset.r;if(i.art==='karte')legKarte(i,r,q.rx,q.ry);else if(!stelle(i,r,q.rx))toast('Auf diesem Brett ist kein Platz mehr.')};zeichne();merke();letzterZug=Date.now()}
 let letzterZug=0;
-$('schrank').addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(!t||zug||e.button)return;zug={id:t.dataset.id,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,finger:e.pointerType!=='mouse',pid:e.pointerId};if(zug.finger)zug.uhr=setTimeout(start,230)});
+$('schrank').addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(!t||zug||e.button||kneif||!e.isPrimary)return;zug={id:t.dataset.id,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,finger:e.pointerType!=='mouse',pid:e.pointerId};if(zug.finger)zug.uhr=setTimeout(start,230)});
 addEventListener('pointermove',e=>{if(!zug||e.pointerId!==zug.pid)return;zug.x=e.clientX;zug.y=e.clientY;const w=Math.hypot(zug.x-zug.sx,zug.y-zug.sy);if(zug.an)bewege();else if(w>(zug.finger?10:4)){if(zug.finger){clearTimeout(zug.uhr);zug=null}else start()}});
 addEventListener('pointerup',e=>zug&&e.pointerId===zug.pid&&ende(true));addEventListener('pointercancel',e=>zug&&e.pointerId===zug.pid&&ende(false));
 $('schrank').addEventListener('touchmove',e=>{if(zug?.an&&e.cancelable)e.preventDefault()},{passive:false});
@@ -432,19 +540,33 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-zu]')||e.target
  const a=e.target.closest('[data-auf]')?.dataset.auf;if(!a)return;if(a==='stil')gestalten();if(a==='liste')liste();if(a==='sicher')$('importFrage').hidden=true;auf('d'+a[0].toUpperCase()+a.slice(1))});
 let toastUhr;function toast(t,zurueck){const o=$('toast'),k=o.querySelector('button');o.firstElementChild.textContent=t;k.hidden=!zurueck;k.onclick=()=>{o.hidden=true;zurueck()};o.hidden=false;clearTimeout(toastUhr);toastUhr=setTimeout(()=>o.hidden=true,zurueck?7000:3200)}
 const knoepfe=(el,o,wert,f)=>{el.innerHTML=Object.entries(o).map(([k,t])=>`<button data-w="${k}" aria-pressed="${k===wert}">${esc(t)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b&&f(b.dataset.w)!==false)el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b))}};
-const REITER={stil:'Fertige Stile',holz:'Holz',rueck:'Rückwand',wand:'Zimmerwand',licht:'Lichterkette',ranke:'Rankpflanze'};let reiter='stil';
+const REITER={stil:'Fertige Stile',holz:'Holz',rueck:'Rückwand',wand:'Zimmerwand',licht:'Lichterkette',ranke:'Rankpflanze',symbol:'App-Symbol'};let reiter='stil';
 const muster=(w,holz)=>w==='holz'?`background-image:url(${pfad(holz+'_r')})`:TAPETE[w]?`background-image:url(${pfad(w)})`:`background:${w} url(${pfad('putz')});background-blend-mode:multiply`;
 const kachel=(w,an,m,t,inhalt='')=>`<button data-w="${w}" aria-pressed="${an}"><i class="muster" style="${m}">${inhalt}</i><span>${t}</span></button>`;
+const stilKacheln=an=>Object.entries(STILE).map(([k,t])=>{const v=VORLAGE[k];return kachel(k,k===an,muster(v.rueck,v.holz),t,`<u style="background-image:${`url(${pfad(v.holz+'_q')})`}"></u>`+[[54,0],[62,4],[48,2],[60,7],[52,3],[58,6]].map(([h,f],n)=>`<em style="left:${14+n*12}px;height:${h}px;background:${FARBEN[f]}"></em>`).join(''))}).join('');
+const SYMBOLE=['regal-rosa','regal-mint','herz-lila','herz-pfirsich','buch-himmel','buch-rosa','katze-vanille','teddy-mint'],symPfad=(n,g=180)=>`symbole/${n}-${g}.png`;
+const alsApp=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+let symDatei=null;
+function symbolWahl(W){W.className='';const w=SYMBOLE.includes(G.symbol)?G.symbol:new URLSearchParams(location.search).get('symbol')||'regal-rosa',app=alsApp();
+ symDatei=null;fetch(symPfad(w,512)).then(r=>r.blob()).then(b=>symDatei=new File([b],'symbol-'+w+'.png',{type:'image/png'})).catch(()=>{});
+ W.innerHTML=`<div class="symbole">${SYMBOLE.map(n=>`<button data-s="${n}" aria-label="Symbol ${n}" aria-pressed="${n===w}"><img src="${symPfad(n)}" alt=""></button>`).join('')}</div><div class="symbolweg">`+(app?`<p class="leise">Das iPhone lässt eine App ihr eigenes Symbol nicht ändern. Mit einem Kurzbefehl geht es trotzdem, und deine Bücher bleiben unberührt.</p><button class="gross haupt" data-s="bild">Dieses Symbol sichern</button><ol><li>Tippe im Teilen-Menü auf „Bild sichern“.</li><li>Öffne in „Kurzbefehle“ den Kurzbefehl, der dein Regal startet, und wähle „Zum Home-Bildschirm“.</li><li>Tippe dort auf das kleine Symbol, dann auf „Foto auswählen“.</li><li>Schieb das alte Symbol in einen Ordner. Lösch es nicht, darin sind deine Bücher.</li></ol>`
+  :`<p class="leise">Such dir ein Symbol aus, bevor du die App zum Home-Bildschirm hinzufügst.</p><button class="gross haupt" data-s="laden">Mit diesem Symbol weiter</button><p class="leise">Die Seite lädt kurz neu. Tippe danach in Safari auf „Teilen“ und „Zum Home-Bildschirm“. Ist die App schon auf dem Handy, lösch sie nicht: Darin sind deine Bücher.</p>`)+'</div>';
+ }
+$('stilWahl').addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;e.stopImmediatePropagation();const s=b.dataset.s;
+ if(s==='laden'){location.search='?symbol='+(G.symbol||'regal-rosa');return}
+ if(s==='bild'){const f=symDatei;if(!f)return toast('Einen Moment, das Bild lädt noch.');try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}catch(x){if(x.name!=='AbortError')toast('Das Bild konnte nicht gesichert werden.')}return}
+ G.symbol=s;merke();symbolWahl($('stilWahl'))},true);
 function gestalten(){knoepfe($('reiter'),REITER,reiter,w=>{reiter=w;gestalten();$('dStil').scrollTop=0;return false});const l=z.look,W=$('stilWahl'),x=$('stilZusatz');W.className='kacheln'+(reiter==='stil'?' zwei':'');x.innerHTML='';x.onclick=null;
- $('stilText').textContent={stil:'Deine Bücher bleiben stehen. Danach kannst du alles einzeln ändern.',holz:'Aus welchem Holz ist dein Regal?',rueck:'Das ist die Fläche hinter den Büchern.',wand:'Das ist die Wand hinter dem Regal.',licht:'Welche Lichterkette, und wo soll sie hängen?',
-  ranke:`Mit jedem gelesenen Buch wächst sie ein Stück weiter ums Regal. ${gelesen()===1?'1 Buch ist':gelesen()+' Bücher sind'} gelesen.`}[reiter];
- if(reiter==='stil')W.innerHTML=Object.entries(STILE).map(([k,t])=>{const v=VORLAGE[k];return kachel(k,k===z.stil,muster(v.rueck,v.holz),t,`<u style="background-image:${`url(${pfad(v.holz+'_q')})`}"></u>`+[[54,0],[62,4],[48,2],[60,7],[52,3],[58,6]].map(([h,f],n)=>`<em style="left:${14+n*12}px;height:${h}px;background:${FARBEN[f]}"></em>`).join(''))}).join('');
+ $('stilText').textContent={stil:'Deine Bücher bleiben stehen. Danach kannst du alles einzeln ändern.',holz:'Aus welchem Holz ist dein Regal?',rueck:'Das ist die Fläche hinter den Büchern.',wand:'Das ist die Wand hinter dem Regal.',licht:'Welche Lichterkette, und wo soll sie hängen?',symbol:'So sieht die App auf dem Homescreen aus.',
+  ranke:`Mit jedem gelesenen Buch in diesem Regal wächst sie ein Stück weiter. Gerade ${gelesen()===1?'ist es 1 Buch':'sind es '+gelesen()+' Bücher'}.`}[reiter];
+ if(reiter==='stil')W.innerHTML=stilKacheln(z.stil);
+ if(reiter==='symbol')return symbolWahl(W);W.classList.remove('frei');
  if(reiter==='holz')W.innerHTML=Object.entries(HOLZ).map(([k,t])=>kachel(k,k===l.holz,`background-image:url(${pfad(k+'_q')})`,t)).join('');
  if(reiter==='rueck'||reiter==='wand'){const w=l[reiter];W.innerHTML=(reiter==='rueck'?kachel('holz',w==='holz',muster('holz',l.holz),'Wie das Regal'):'')+Object.entries(TAPETE).map(([k,t])=>kachel(k,k===w,muster(k),t)).join('')
-   +`<label ${w==='foto'?'style="border-color:var(--acc)"':''}><i class="muster" style="${bilder['bg-'+reiter]?`background-image:url(${bilder['bg-'+reiter]})`:'display:grid;place-items:center;font:400 34px/1 var(--font)'}">${bilder['bg-'+reiter]?'':'+'}</i><span>Eigenes Foto</span><input type="file" accept="image/*" class="nurlesen" id="bgFoto"></label>`
+   +`<label ${w==='foto'?'style="border-color:var(--acc)"':''}><i class="muster" style="${bilder[bgKey(reiter)]?`background-image:url(${bilder[bgKey(reiter)]})`:'display:grid;place-items:center;font:400 34px/1 var(--font)'}">${bilder[bgKey(reiter)]?'':'+'}</i><span>Eigenes Foto</span><input type="file" accept="image/*" class="nurlesen" id="bgFoto"></label>`
    +WANDFARBE.map((f,n)=>kachel(f,f===w,muster(f),'Farbe '+(n+1))).join('')+`<label ${/^#/.test(w)&&!WANDFARBE.includes(w)?'style="border-color:var(--acc)"':''}><i class="muster" style="background:conic-gradient(#f66,#fc6,#ff6,#6d6,#6cf,#86f,#f6c,#f66)"></i><span>Eigene Farbe</span><input type="color" class="nurlesen" id="bgFarbe" value="${/^#/.test(w)?w:'#a9cdc6'}"></label>`;
   $('bgFarbe').onchange=e=>{z.look[reiter]=e.target.value;zeichne();merke();gestalten()};
-  $('bgFoto').onchange=async e=>{const c=await leseFoto(e.target.files[0],1400);if(!c)return;await merkeBild('bg-'+reiter,c.toDataURL('image/jpeg',.82));z.look[reiter]='foto';zeichne();merke();gestalten()}}
+  $('bgFoto').onchange=async e=>{const c=await leseFoto(e.target.files[0],1400);if(!c)return;await merkeBild(bgKey(reiter),c.toDataURL('image/jpeg',.82));z.look[reiter]='foto';zeichne();merke();gestalten()}}
  if(reiter==='licht'){if(l.licht!=='keine')knoepfe(x,WO,l.wo,w=>{z.look.wo=w;zeichne();merke()});
   W.innerHTML=Object.entries(LICHT).map(([k,[t,a]])=>kachel(k,k===l.licht,'background:#2b221d',t,a.slice(0,3).map((n,j)=>`<img src="${pfad(n)}" alt="" style="height:${a.length>1?38:46}px;top:14px;left:${a.length>1?18+j*32:50}%;transform:translateX(-50%)">`).join(''))).join('')}
  if(reiter==='ranke'){if(l.ranke!=='keine'){x.innerHTML='<button>Zeig mal ausgewachsen</button>';x.onclick=()=>{schau=1;$('dStil').close();ranke();toast('So sieht sie aus, wenn du ganz viel gelesen hast.');setTimeout(()=>{schau=0;ranke()},6500)}}
@@ -456,7 +578,7 @@ const hin=(id,zeig)=>{const e=elVon(id);e?.scrollIntoView({block:'center',behavi
 $('ohneFoto').onclick=()=>{const i=buch({b:24+Math.round(Math.random()*10),h:118+Math.round(Math.random()*22)});einraeumen(i);zeichne(i.id);merke();hin(i.id);zeigItem(i.id);$('bTitel').focus()};
 $('wenigerBrett').onclick=()=>{z.reihen--;zeichne();merke()};
 $('mehrBrett').onclick=()=>{z.reihen++;zeichne();merke();$('szene').scrollTo({top:1e6,behavior:'smooth'})};
-$('name').onchange=()=>{z.name=$('name').value.trim()||'Mein Bücherregal';zeichne();merke()};
+$('name').onchange=()=>{z.name=$('name').value.trim();zeichne();merke()};
 
 let akt=null;
 const proz=(v,a,b)=>Math.round(klemm((v-a)/(b-a),0,1)*100);
@@ -468,14 +590,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-um]');if(!
 const lesePz=i=>i.seiten>0?Math.min(100,Math.round(i.seite1/i.seiten*100)):0;
 function lesen(){$('bLesen').hidden=akt.status!=='lese';const p=lesePz(akt);$('bProzent').textContent=akt.seiten?p+' %':'';$('bBalken').style.width=p+'%';$('bFertig').hidden=p<100}
 for(const [f,k] of [['bSeiteJetzt','seite1'],['bSeiten','seiten']])$(f).oninput=()=>{$(f).value=$(f).value.replace(/\D/g,'');akt[k]=+$(f).value||0;lesen();merke()};
-function status(w){akt.status=w;$('bStatus').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.w===w));lesen();zeichne();merke()}
+function status(w){const vorher=akt.status;akt.status=w;$('bStatus').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.w===w));lesen();zeichne();merke();if(w==='gelesen'&&vorher!=='gelesen')fragUmzug(akt)}
 $('bFertig').onclick=()=>{status('gelesen');toast(z.look.ranke==='keine'?'Glückwunsch, fertig gelesen!':'Glückwunsch! Deine Ranke ist ein Stück gewachsen.')};
 function zeigItem(id){const i=akt=finde(id);if(!i)return;
  if(i.art==='deko'){$('gKopf').textContent=DEKO[i.typ].t;reglerZeigen();auf('dDing');return}
  if(i.art==='karte'){$('kKopf').textContent=i.titel||'Charakterkarte';$('kVorschau').src=bildVon(i);$('kName').value=i.titel;$('kNotiz').value=i.notiz;knoepfe($('kDreh'),{l:'Schräg links',g:'Gerade',r:'Schräg rechts'},i.dreh<0?'l':i.dreh>0?'r':'g',w=>{i.dreh={l:-7,g:0,r:7}[w];zeichne();merke()});reglerZeigen();auf('dKarte');return}
- $('bKopf').textContent=i.titel||'Neues Buch';$('bTitel').value=i.titel;$('bAutor').value=i.autor;$('bNotiz').value=i.notiz;reglerZeigen();$('bSeiteJetzt').value=i.seite1||'';$('bSeiten').value=i.seiten||'';lesen();$('bDickeFeld').hidden=i.seite==='vorn';$('bSeitenFeld').hidden=!!bilder[id];
+ $('bKopf').textContent=i.titel||'Neues Buch';$('bTitel').value=i.titel;$('bAutor').value=i.autor;$('bNotiz').value=i.notiz;reglerZeigen();$('bSeiteJetzt').value=i.seite1||'';$('bSeiten').value=i.seiten||'';lesen();$('bDickeFeld').hidden=i.seite==='vorn';$('bSeitenFeld').hidden=!!bildVon(i);
  knoepfe($('bSeite'),{ruecken:'Buchrücken',vorn:'Vorderseite'},i.seite,w=>{if(w===i.seite)return;const ok=aendern(i,{seite:w,b:w==='vorn'?i.h*.66:28});$('bDickeFeld').hidden=i.seite==='vorn';reglerZeigen();return ok});
- $('bVorschau').hidden=!bilder[id];if(bilder[id])$('bVorschau').src=bilder[id];$('bFarbFeld').hidden=!!bilder[id];
+ $('bVorschau').hidden=!bildVon(i);if(bildVon(i))$('bVorschau').src=bildVon(i);$('bFarbFeld').hidden=!!bildVon(i);{const w=woSonst(i);$('bAuch').hidden=!w.length;$('bAuch').textContent='Steht auch in: '+w.map(regalName).join(', ')}
  knoepfe($('bStatus'),STATUS,i.status,w=>status(w));
  knoepfe($('bPose'),Object.fromEntries(Object.entries(POSEN).map(([k,v])=>[k,v[0]])),i.pose,w=>aendern(i,{pose:w}));
  sterne();
@@ -488,19 +610,28 @@ for(const [f,k] of [['bTitel','titel'],['bAutor','autor'],['bNotiz','notiz']])$(
 for(const [f,k] of [['kName','titel'],['kNotiz','notiz']])$(f).oninput=()=>{akt[k]=$(f).value;delete akt.probe;if(k==='titel')$('kKopf').textContent=akt.titel||'Charakterkarte';merke()};
 $('kVor').onclick=()=>{z.items=z.items.filter(i=>i!==akt);z.items.push(akt);zeichne();merke();$('dKarte').close()};
 $('gSpiegel').onclick=()=>{akt.spiegel=!akt.spiegel;zeichne();merke()};
-$('bWeg').onclick=$('gWeg').onclick=$('kWeg').onclick=()=>{const i=akt,vor=structuredClone(z.items);z.items=z.items.filter(o=>o!==i);setzen(i.reihe);for(const k of karten())if(k.y&&!dahinter(k))k.y=0;$('dBuch').close();$('dDing').close();$('dKarte').close();$('hinweis').hidden=true;zeichne();merke();toast(i.art==='buch'?'Buch herausgenommen.':'Weggeräumt.',()=>{z.items=vor;zeichne();merke()})};
+$('bWeg').onclick=$('gWeg').onclick=$('kWeg').onclick=()=>{const i=akt,sonst=woSonst(i),was=i.art==='buch'?`„${i.titel||'das Buch'}“`:i.art==='karte'?'Die Karte':'Das Stück';
+ const weg=ganz=>()=>{const vor=sichere();if(ganz){for(const r of G.regale)mitRegal(r,()=>{const alt=z.items.filter(o=>o.bid===i.bid);z.items=z.items.filter(o=>o.bid!==i.bid);alt.forEach(o=>setzen(o.reihe));nachfallen()});G.lager=G.lager.filter(o=>o.bid!==i.bid)}
+  else{if(i.art!=='deko')insLager(i,z);z.items=z.items.filter(o=>o!==i);setzen(i.reihe);nachfallen()}
+  $('hinweis').hidden=true;zeichne();merke();toast(ganz&&i.art!=='deko'?'Gelöscht.':'Weggeräumt.',()=>zurueck(vor))};
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ if(i.art==='deko'&&!sonst.length||i.probe)return weg(true)();
+ const wo=sonst.map(regalName).join(', ');
+ frage('Wegräumen?',sonst.length?`${was} steht auch in: ${wo}.`:`${was} steht nur in diesem Regal. Wenn du es nur herausnimmst, findest du es unter „Aus meinen Büchern“ wieder.`,[['Nur aus diesem Regal nehmen',weg(false),'haupt'],[sonst.length?'Aus allen Regalen löschen':'Ganz löschen',weg(true),'weg-knopf']])};
+const nachfallen=()=>{for(const k of karten())if(k.y&&!dahinter(k))k.y=0};
 
 let filter='alle';
 function liste(){knoepfe($('filter'),{alle:'Alle',...STATUS},filter,w=>{filter=w;treffer()});treffer()}
-function treffer(){const s=$('suche').value.toLowerCase().trim(),l=z.items.filter(i=>i.art==='buch'&&(filter==='alle'||i.status===filter)&&(i.titel+' '+i.autor).toLowerCase().includes(s)).sort((a,b)=>(a.titel||'~').localeCompare(b.titel||'~','de'));
- $('treffer').innerHTML=l.map(i=>`<button class="zeile" data-id="${esc(i.id)}"><span class="bild"></span><span><b>${esc(i.titel||'Ohne Titel')}</b><small>${esc([i.autor,STATUS[i.status]+(i.status==='lese'&&i.seiten?' '+lesePz(i)+' %':''),i.sterne?'★'.repeat(i.sterne):''].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p class="leise">Hier ist noch nichts dabei.</p>';
- $('treffer').querySelectorAll('.bild').forEach((e,k)=>{const i=l[k];if(bilder[i.id])e.style.backgroundImage=`url("${bilder[i.id]}")`;else e.style.background=i.farbe})}
+function treffer(){const s=$('suche').value.toLowerCase().trim(),l=meine().filter(i=>i.art==='buch'&&(filter==='alle'||i.status===filter)&&(i.titel+' '+i.autor).toLowerCase().includes(s)).sort((a,b)=>(a.titel||'~').localeCompare(b.titel||'~','de'));
+ $('treffer').innerHTML=l.map(i=>{const wo=G.regale.length>1||G.lager.length?G.regale.filter(r=>r.items.some(o=>o.bid===i.bid)).map(regalName).join(', ')||'in keinem Regal':'';return `<button class="zeile" data-b="${esc(i.bid)}"><span class="bild"></span><span><b>${esc(i.titel||'Ohne Titel')}</b><small>${esc([i.autor,STATUS[i.status]+(i.status==='lese'&&i.seiten?' '+lesePz(i)+' %':''),i.sterne?'★'.repeat(i.sterne):'',wo].filter(Boolean).join(', '))}</small></span></button>`}).join('')||'<p class="leise">Hier ist noch nichts dabei.</p>';bildchen($('treffer'),l)}
 $('suche').oninput=treffer;
-$('treffer').onclick=e=>{const b=e.target.closest('.zeile');if(b){$('dListe').close();hin(b.dataset.id,true)}};
+$('treffer').onclick=async e=>{const b=e.target.closest('.zeile');if(!b)return;const bid=b.dataset.b;$('dListe').close();let i=z.items.find(o=>o.bid===bid);
+ if(!i){const n=G.regale.findIndex(r=>r.items.some(o=>o.bid===bid));if(n<0){i=hinstellen(G.lager.find(o=>o.bid===bid));zeichne();merke();toast('Steht jetzt in diesem Regal.')}else{await geheZu(n);i=z.items.find(o=>o.bid===bid)}}
+ if(i)hin(i.id,true)};
 
 /* ---------- Foto zuschneiden und entzerren ---------- */
 const S={quelle:null,seite:'ruecken',ecken:[],ziel:null};
-async function leseFoto(datei,max=1600){if(!datei)return null;const url=URL.createObjectURL(datei),im=new Image();
+async function leseFoto(datei,max=2200){if(!datei)return null;const url=URL.createObjectURL(datei),im=new Image();
  try{im.src=url;await im.decode()}catch{toast('Dieses Bild kann ich leider nicht öffnen.');return null}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
  const f=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*f);c.height=Math.round(im.naturalHeight*f);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
 async function ladeFoto(datei,ziel,seite){const c=await leseFoto(datei);if(!c)return;
@@ -522,7 +653,7 @@ $('sDrehen').onclick=()=>{const q=S.quelle,c=document.createElement('canvas');c.
 $('sNein').onclick=()=>{$('dSchnitt').close();S.quelle=null};
 function entzerre(q,p){ // Viereck -> Rechteck (projektive Abbildung, bilinear abgetastet)
  const l=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let w=(l(p[0],p[1])+l(p[3],p[2]))/2,h=(l(p[0],p[3])+l(p[1],p[2]))/2;if(w<8||h<8)return null;
- const f=Math.min(1,760/Math.max(w,h));w=Math.max(8,Math.round(w*f));h=Math.max(8,Math.round(h*f));
+ const f=Math.min(1,1150/Math.max(w,h));w=Math.max(8,Math.round(w*f));h=Math.max(8,Math.round(h*f));
  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,ax=x1-x2,bx=x3-x2,ay=y1-y2,by=y3-y2,n=ax*by-bx*ay;if(Math.abs(n)<1)return null;
  const g=(sx*by-bx*sy)/n,k=(ax*sy-sx*ay)/n,a=x1-x0+g*x1,b=x3-x0+k*x3,d=y1-y0+g*y1,e=y3-y0+k*y3;
  const c=document.createElement('canvas');c.width=w;c.height=h;const C=c.getContext('2d'),o=C.createImageData(w,h),W=q.width,I=q.getContext('2d').getImageData(0,0,W,q.height).data,O=o.data;
@@ -530,9 +661,9 @@ function entzerre(q,p){ // Viereck -> Rechteck (projektive Abbildung, bilinear a
  C.putImageData(o,0,0);return c}
 $('sJa').onclick=()=>{const c=entzerre(S.quelle,S.ecken);if(!c){toast('Die vier Punkte liegen zu dicht beieinander.');return}
  const url=c.toDataURL('image/jpeg',.86),v=c.width/c.height;let h=S.seite==='karte'?66:132,b=h*v;if(b>200){b=200;h=b/v}if(b<8)b=8;$('dSchnitt').close();S.quelle=null;
- if(S.ziel){const i=S.ziel;if(aendern(i,{b,h,seite:S.seite})){delete i.probe;merkeBild(i.id,url);zeichne();merke()}zeigItem(i.id);return}
- if(S.seite==='karte'){const k=karte({b,h}),l=z.items.filter(i=>i.art==='buch').reverse(),o=l.find(i=>i.seite==='vorn')||l[0];merkeBild(k.id,url);legKarte(k,o?.reihe??0,o?o.x+mass(o).b*.55:20,0);zeichne(k.id);merke();hin(k.id);setTimeout(()=>zeigItem(k.id),650);return}
- const i=buch({seite:S.seite,b,h});merkeBild(i.id,url);einraeumen(i);zeichne(i.id);merke();hin(i.id);setTimeout(()=>zeigItem(i.id),650)};
+ if(S.ziel){const i=S.ziel;if(aendern(i,{b,h,seite:S.seite})){delete i.probe;merkeBild(i.bid,url);for(const q of G.regale)if(q!==z)mitRegal(q,()=>{for(const o of z.items.filter(o=>o.bid===i.bid)){const alt={b:o.b,seite:o.seite};Object.assign(o,{b:Math.max(6,o.h*v),seite:S.seite});if(!stelle(o,o.reihe,o.x))Object.assign(o,alt)}});for(const o of G.lager)if(o.bid===i.bid)Object.assign(o,{b:Math.max(6,o.h*v),seite:S.seite});zeichne();merke()}zeigItem(i.id);return}
+ if(S.seite==='karte'){const k=karte({b,h}),l=z.items.filter(i=>i.art==='buch').reverse(),o=l.find(i=>i.seite==='vorn')||l[0];merkeBild(k.bid,url);legKarte(k,o?.reihe??0,o?o.x+mass(o).b*.55:20,0);zeichne(k.id);merke();hin(k.id);setTimeout(()=>zeigItem(k.id),650);return}
+ const i=buch({seite:S.seite,b,h});merkeBild(i.bid,url);einraeumen(i);zeichne(i.id);merke();hin(i.id);setTimeout(()=>zeigItem(i.id),650)};
 
 /* ---------- Bild fürs Fotos-Widget: zeichnet das Regal in ein Canvas (Einheiten wie im Regal, Ursprung oben links am Schrank) ---------- */
 const FORM={klein:['Klein',190,190],mittel:['Mittel',404,190],gross:['Groß',404,424]};
@@ -541,7 +672,7 @@ async function malSzene(g,x0,y0,vb,vh){
  const l=z.look,e=$('schrank').clientWidth/380,ho=$('obenauf').offsetHeight/e-11,unten=ho+11+z.reihen*169,lade=n=>sprite(n),foto=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
  const verlauf=(x,y,x2,y2,st)=>{const v=g.createLinearGradient(x,y,x2,y2);st.forEach(([p,c])=>v.addColorStop(p,c));return v},kreis=(x,y,R,st)=>{const v=g.createRadialGradient(x,y,0,x,y,R);st.forEach(([p,c])=>v.addColorStop(p,c));g.fillStyle=v;g.fillRect(x-R,y-R,2*R,2*R)};
  const schatten=(b,x,y,a)=>{g.shadowColor=`rgba(0,0,0,${a})`;g.shadowBlur=b*masz;g.shadowOffsetX=x*masz;g.shadowOffsetY=y*masz},ohne=()=>{g.shadowColor='transparent';g.shadowBlur=g.shadowOffsetX=g.shadowOffsetY=0},masz=g.canvas.width/vb;
- const flaecheMalen=async(w,art,x,y,b,h)=>{g.save();g.beginPath();g.rect(x,y,b,h);g.clip();const cover=w==='foto'||w==='sterne'||w==='wald',i=w==='foto'?await foto(bilder['bg-'+art]||''):await lade(w==='holz'?l.holz+'_r':TAPETE[w]?w:'putz');
+ const flaecheMalen=async(w,art,x,y,b,h)=>{g.save();g.beginPath();g.rect(x,y,b,h);g.clip();const cover=w==='foto'||w==='sterne'||w==='wald',i=w==='foto'?await foto(bilder[bgKey(art)]||''):await lade(w==='holz'?l.holz+'_r':TAPETE[w]?w:'putz');
   if(i){if(cover){const f=Math.max(b/i.width,h/i.height);g.drawImage(i,x+(b-i.width*f)/2,y,i.width*f,i.height*f)}else{const kb=w==='holz'?b:(TAPETE[w]?330:380)/e,kh=kb*i.height/i.width;for(let yy=y;yy<y+h;yy+=kh)for(let xx=x+(b/2-kb/2)%kb-kb;xx<x+b;xx+=kb)g.drawImage(i,xx,yy,kb+.3,kh+.3)}}
   if(w[0]==='#'){g.globalCompositeOperation='multiply';g.fillStyle=w;g.fillRect(x,y,b,h)}g.restore()};
  await flaecheMalen(l.wand,'wand',x0,y0,vb,vh);
@@ -577,43 +708,52 @@ async function widgetBild(){const nr=++W.nr,[,vb,vh]=FORM[W.form],px=W.form==='k
  const e=$('schrank').clientWidth/380,ho=$('obenauf').offsetHeight/e-11,ob=ho+11+W.brett*169,oben=W.form==='gross'?ob-11-(W.brett?37:64):ob+79-vh/2,x0=W.form==='klein'?{l:-8,m:95,r:198}[W.seite]:-12,y0=Math.min(oben,ho+11+z.reihen*169+(W.form==='gross'?24:15)-vh);
  const g=c.getContext('2d'),s=px/vb;g.setTransform(s,0,0,s,-x0*s,-y0*s);await malSzene(g,x0,y0,vb,vh);if(nr!==W.nr)return;
  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(nr!==W.nr||!b)return;W.datei=new File([b],`regal-widget-${W.form}.jpg`,{type:'image/jpeg'});if(W.url)URL.revokeObjectURL(W.url);$('wBild').src=W.url=URL.createObjectURL(b);$('wSichern').disabled=false}
-$('widgetKnopf').onclick=()=>{W.brett=Math.min(W.brett,z.reihen-1);knoepfe($('wForm'),Object.fromEntries(Object.entries(FORM).map(([k,v])=>[k,v[0]])),W.form,w=>{W.form=w;$('wSeiteFeld').hidden=w!=='klein';widgetBild()});$('wSeiteFeld').hidden=W.form!=='klein';
+$('widgetKnopf').onclick=()=>{zoomAus();W.brett=Math.min(W.brett,z.reihen-1);knoepfe($('wForm'),Object.fromEntries(Object.entries(FORM).map(([k,v])=>[k,v[0]])),W.form,w=>{W.form=w;$('wSeiteFeld').hidden=w!=='klein';widgetBild()});$('wSeiteFeld').hidden=W.form!=='klein';
  knoepfe($('wBrett'),Object.fromEntries(Array.from({length:z.reihen},(_,n)=>[n,String(n+1)])),String(W.brett),w=>{W.brett=+w;widgetBild()});knoepfe($('wSeite'),{l:'Links',m:'Mitte',r:'Rechts'},W.seite,w=>{W.seite=w;widgetBild()});auf('dWidget');widgetBild()};
 $('wSichern').onclick=async()=>{const f=W.datei;if(!f)return;try{if(window.claude){if(!laden){toast('Speichern als Datei geht in dieser Ansicht nicht.');return}await laden.save({filename:f.name,data:f});return}
  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
  const a=document.createElement('a');a.href=W.url;a.download=f.name;a.click()}catch{toast('Halte das Bild gedrückt, um es zu sichern.')}};
 
 /* ---------- Sicherung ---------- */
+const benutzt=()=>new Set([...ueberall().map(i=>i.bid),...G.regale.flatMap(r=>[bgKey('rueck',r),bgKey('wand',r)])]);
 let laden=null;(async()=>{laden=await window.claude?.use?.('downloads')??null})().catch(()=>{});
-$('export').onclick=async()=>{const ids=new Set([...z.items.map(i=>i.id),'bg-rueck','bg-wand']),daten=JSON.stringify({app:'buecherregal',regal:z,bilder:Object.fromEntries(Object.entries(bilder).filter(([k])=>ids.has(k)))}),d=new Date(),name=`buecherregal-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+$('export').onclick=async()=>{const ids=benutzt(),daten=JSON.stringify({app:'buecherregal',regal:G,bilder:Object.fromEntries(Object.entries(bilder).filter(([k])=>ids.has(k)))}),d=new Date(),name=`buecherregal-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
  try{if(window.claude){if(!laden){toast('Speichern als Datei geht in dieser Ansicht nicht.');return}await laden.save({filename:name,data:daten})}
   else{const f=new File([daten],name,{type:'application/json'});if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([daten],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
  catch{toast('Die Sicherung wurde nicht gespeichert.')}};
 let neuDaten=null;
 const zahl=(v,a,b,s)=>Number.isFinite(+v)?klemm(+v,a,b):s;
-function pruefe(d){if(d?.app!=='buecherregal'||!Array.isArray(d.regal?.items))throw 0;const r=aufV2(d.regal),reihen=zahl(r.reihen,1,60,3)|0,l=r.look||{},t=(v,n)=>String(v??'').slice(0,n);
+function pruefe(d){if(d?.app!=='buecherregal'||!(Array.isArray(d.regal?.regale)&&d.regal.regale.length||Array.isArray(d.regal?.items)))throw 0;const g=aufV3(d.regal),b={...d.bilder};bilderV3(g,b);const kid=v=>String(v??'').slice(0,60).replace(/[^\w-]/g,'');
+ const regale=g.regale.slice(0,60).map(r=>pruefe1({app:d.app,regal:r,bilder:b})),bil={};for(const q of regale)Object.assign(bil,q.bilder);
+ const lager=pruefe1({app:d.app,regal:{id:'lager',look:{},items:g.lager||[]},bilder:b}).regal.items;
+ return{regal:{v:3,blick:zahl(g.blick,0,regale.length-1,0)|0,symbol:SYMBOLE.includes(g.symbol)?g.symbol:undefined,lager,regale:regale.map(q=>q.regal)},bilder:bil}}
+function pruefe1(d){const r=d.regal,rid=String(r.id||'r'+neueId()).slice(0,60).replace(/[^\w-]/g,''),reihen=zahl(r.reihen,1,60,3)|0,l=r.look||{},t=(v,n)=>String(v??'').slice(0,n);
  const b={};for(const [k,v] of Object.entries(d.bilder||{}))if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))b[k]=v;
- const fl=(v,k,s)=>/^#[0-9a-f]{6}$/i.test(v)||TAPETE[v]||(v==='foto'&&b['bg-'+k])||(v==='holz'&&k==='rueck')?v:s;
- const items=r.items.map(i=>{const g={id:t(i.id,60).replace(/[^\w-]/g,''),reihe:zahl(i.reihe,-1,reihen-1,0)|0,x:zahl(i.x,0,B,0),y:zahl(i.y,0,H,0),b:zahl(i.b,4,240,28),h:zahl(i.h,10,H,120)};
+ const fl=(v,k,s)=>/^#[0-9a-f]{6}$/i.test(v)||TAPETE[v]||(v==='foto'&&b['bg-'+k+'-'+rid])||(v==='holz'&&k==='rueck')?v:s;
+ const items=r.items.map(i=>{const g={id:t(i.id,60).replace(/[^\w-]/g,''),bid:t(i.bid||i.id,60).replace(/[^\w-]/g,''),reihe:zahl(i.reihe,-1,reihen-1,0)|0,x:zahl(i.x,0,B,0),y:zahl(i.y,0,H,0),b:zahl(i.b,4,240,28),h:zahl(i.h,10,H,120)};
   if(i.art==='deko')return DEKO[i.typ]?{...g,art:'deko',typ:i.typ,spiegel:!!i.spiegel}:null;
   if(i.art==='karte')return{...g,art:'karte',titel:t(i.titel,80),notiz:t(i.notiz,1000),dreh:zahl(i.dreh,-20,20,0),demo:i.demo?1:0};
   return{...g,art:'buch',seite:i.seite==='vorn'?'vorn':'ruecken',titel:t(i.titel,120),autor:t(i.autor,120),notiz:t(i.notiz,2000),status:STATUS[i.status]?i.status:'gelesen',seite1:zahl(i.seite1,0,99999,0)|0,seiten:zahl(i.seiten,0,99999,0)|0,sterne:zahl(i.sterne,0,5,0)|0,pose:POSEN[i.pose]?i.pose:'gerade',farbe:/^#[0-9a-f]{6}$/i.test(i.farbe)?i.farbe:FARBEN[0]}}).filter(Boolean);
- return{regal:{v:2,name:t(r.name||'Mein Bücherregal',24),stil:STILE[r.stil]?r.stil:'gemuetlich',look:{holz:HOLZ[l.holz]?l.holz:'eiche',rueck:fl(l.rueck,'rueck','holz'),wand:fl(l.wand,'wand','#8a4a35'),licht:LICHT[l.licht]?l.licht:'keine',wo:WO[l.wo]?l.wo:'regal',ranke:RANKE[l.ranke]?l.ranke:'keine'},reihen,items},bilder:b}}
+ return{regal:{id:rid,name:t(r.name,24),stil:STILE[r.stil]?r.stil:'gemuetlich',look:{holz:HOLZ[l.holz]?l.holz:'eiche',rueck:fl(l.rueck,'rueck','holz'),wand:fl(l.wand,'wand','#8a4a35'),licht:LICHT[l.licht]?l.licht:'keine',wo:WO[l.wo]?l.wo:'regal',ranke:RANKE[l.ranke]?l.ranke:'keine'},reihen,items},bilder:b}}
 $('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{neuDaten=pruefe(JSON.parse(await f.text()))}catch{toast('Das ist keine Sicherung von diesem Regal.');return}
- $('importText').textContent=`In der Sicherung sind ${neuDaten.regal.items.filter(i=>i.art==='buch').length} Bücher. Dein jetziges Regal wird dadurch ersetzt.`;$('importFrage').hidden=false;$('importFrage').scrollIntoView()};
+ $('importText').textContent=`In der Sicherung sind ${new Set([...neuDaten.regal.regale.flatMap(r=>r.items),...neuDaten.regal.lager].filter(i=>i.art==='buch').map(i=>i.bid)).size} Bücher in ${neuDaten.regal.regale.length===1?'1 Regal':neuDaten.regal.regale.length+' Regalen'}. Alles, was jetzt in der App ist, wird dadurch ersetzt.`;$('importFrage').hidden=false;$('importFrage').scrollIntoView()};
 $('importNein').onclick=()=>$('importFrage').hidden=true;
-$('importJa').onclick=async()=>{z=neuDaten.regal;for(const k in bilder)delete bilder[k];for(const [k,v] of Object.entries(neuDaten.bilder))await merkeBild(k,v);$('hinweis').hidden=true;$('dSicher').close();zeichne();merke();toast('Dein Regal ist wieder da.')};
+$('importJa').onclick=async()=>{G=neuDaten.regal;blick=G.blick;z=G.regale[blick];laenge=null;for(const k in bilder)delete bilder[k];for(const [k,v] of Object.entries(neuDaten.bilder))await merkeBild(k,v);$('hinweis').hidden=true;$('dSicher').close();zeichne();merke();toast('Dein Regal ist wieder da.')};
 
 if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- Start ---------- */
 (async()=>{
- try{db=await oeffne();z=await tx('daten',s=>s.get('regal'));
-  if(z){const c=await new Promise((ok,no)=>{const m={},r=db.transaction('bilder').objectStore('bilder').openCursor();r.onsuccess=()=>{const k=r.result;if(k){m[k.key]=k.value;k.continue()}else ok(m)};r.onerror=()=>no(r.error)});const ids=new Set([...z.items.map(i=>i.id),'bg-rueck','bg-wand']);aufV2(z);
-   for(const k in c)if(ids.has(k))bilder[k]=c[k];else tx('bilder',s=>s.delete(k)).catch(()=>{})}
-  navigator.storage?.persist?.().catch(()=>{})}catch{db=null}
- z??=beispiel();zeichne();for(let r=-1;r<z.reihen;r++)if(inReihe(r).some(i=>i.x+mass(i).b>B+1)){for(const i of inReihe(r))stelle(i,r,i.x);zeichne()}
+ try{db=await oeffne();const roh=await tx('daten',s=>s.get('regal'));
+  if(roh){const c=await new Promise((ok,no)=>{const m={},r=db.transaction('bilder').objectStore('bilder').openCursor();r.onsuccess=()=>{const k=r.result;if(k){m[k.key]=k.value;k.continue()}else ok(m)};r.onerror=()=>no(r.error)});
+   const neu=!roh.regale;if(neu)await tx('daten',s=>s.put(structuredClone(roh),'regal-vor-v3'));G=aufV3(roh);G.lager??=[];const umbenannt=bilderV3(G,c);for(const k of umbenannt)await tx('bilder',s=>s.put(c[k],k));
+   blick=Math.min(G.blick||0,G.regale.length-1);z=G.regale[blick];if(neu)await tx('daten',s=>s.put(structuredClone(G),'regal'));
+   const ids=benutzt();for(const k in c)if(ids.has(k))bilder[k]=c[k];else tx('bilder',s=>s.delete(k)).catch(()=>{})}
+  navigator.storage?.persist?.().catch(()=>{})}catch(e){if(G)console.warn(e);else db=null}
+ if(!G){G=aufV3(beispiel());delete G.alt;z=G.regale[blick=0]}
+ zeichne();for(const q of G.regale)mitRegal(q,()=>{for(let r=-1;r<z.reihen;r++)if(inReihe(r).some(i=>i.x+mass(i).b>B+1))for(const i of inReihe(r))stelle(i,r,i.x)});
+ {const s=new URLSearchParams(location.search).get('symbol');if(SYMBOLE.includes(s)&&!alsApp()){G.symbol=s;toast('Jetzt in Safari auf „Teilen“ und „Zum Home-Bildschirm“ tippen.',null)}}
  if(!db)zeigHinweis('Hier kann nichts gespeichert werden. Nach dem Schließen ist alles weg.','Verstanden',()=>$('hinweis').hidden=true);
 })();
 }
