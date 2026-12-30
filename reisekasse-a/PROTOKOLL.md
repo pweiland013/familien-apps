@@ -43,3 +43,12 @@ Ein Claude-Chat außerhalb dieses Ablaufs hat den Commit `5a70ff4` geprüft: kei
 ## Korrekturrunden
 - An der App: 1 (nach dem Review)
 - Nur an den Tests: 3 (einmal T1, zweimal T2)
+
+## Aufwand
+- Zeitaufwand des Auftraggebers: 20 bis 25 Minuten (geschätzt)
+- Sitzung laut /usage, Stand 11:36 Uhr: rechnerisch 3,37 $, KI-Arbeitszeit 10 min 11 s, Dauer 48 min 32 s
+- Opus 5.6: 1,7k Eingabe, 77,7k Ausgabe, 2,7m Cache gelesen, 186,1k Cache geschrieben
+- Reviewer nach Angabe des Entwicklers: rund 78.000 Tokens
+- Nur zur Einordnung: Sitzungslimit von 11 % auf 22 %, ganzes Konto, bei zeitweise verdoppeltem Limit
+
+Für den Vergleich mit Variante B zählt die Zeile „Sitzung laut /usage“.
