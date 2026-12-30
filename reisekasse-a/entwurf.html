@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Reisekasse: Entwurf</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#1d2023;--card:#272b2f;--line:#3b4146;--ink:#eeece8;--soft:#adb2b5;--acc:#8fbcae;--accbg:#2f423d;--warn:#eba59a}
+*{box-sizing:border-box}body{margin:0;background:#111315;color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.alle{display:flex;flex-wrap:wrap;gap:28px;padding:24px;justify-content:center}figure{margin:0;width:375px;max-width:100%}figcaption{color:var(--soft);margin:0 0 10px;font-size:15px}
+.app{background:var(--bg);padding:16px;border-radius:26px;display:grid;gap:12px}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:10px 0 0}
+button,.feld{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;padding:10px 12px;text-align:left}
+button{text-align:center}.kurs{min-height:44px;color:var(--acc)}
+.summen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.karte{background:var(--card);border-radius:14px;padding:10px 12px}
+.karte small,.soft{color:var(--soft);font-size:14px}.karte b{display:block;font-size:20px}
+.betrag{display:flex;align-items:baseline;justify-content:space-between;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:10px 14px}
+.betrag b{font-size:34px;font-weight:600}.betrag span{font-size:20px;color:var(--acc)}
+.kat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kat button{padding:8px 4px;font-size:15px}.kat .an{background:var(--accbg);border-color:var(--acc)}
+.zwei{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}.zwei .feld{color:var(--soft)}
+.haupt{background:var(--acc);border-color:var(--acc);color:#14201c;font-weight:650}.weg{color:var(--warn)}
+.liste{background:var(--card);border-radius:14px;padding:0 12px}.liste>div{padding:10px 0;border-top:1px solid var(--line)}.liste>div:first-child{border:0}
+.balken{height:3px;border-radius:2px;background:var(--acc);margin-top:6px}.warn{color:var(--warn);margin:0;font-size:15px}label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label .feld{font-size:17px;color:var(--ink)}
+</style></head><body><div class="alle">
+<figure><figcaption>1. Start: erfassen</figcaption><div class="app">
+<div class="zeile"><h1>Reisekasse</h1><button class="kurs">1 € = 38 ฿</button></div>
+<div class="summen"><div class="karte"><small>Heute</small><b>570,00 ฿</b>15,00 €</div><div class="karte"><small>Gesamt</small><b>6.220,00 ฿</b>165,00 €</div></div>
+<div class="betrag"><b>95 ฿</b><span>= 2,50 €</span></div>
+<div class="kat"><button class="an">Essen</button><button>Unterkunft</button><button>Transport</button><button>Tauchen</button><button>Einkauf</button><button>Sonstiges</button></div>
+<div class="zwei"><div class="feld">Notiz (optional)</div><div class="feld">Heute</div></div>
+<button class="haupt">Speichern</button>
+<h2>Ausgaben</h2><div class="soft">Heute · 570,00 ฿ · 15,00 €</div>
+<div class="liste"><div><div class="zeile"><span>Essen</span><span>380,00 ฿</span></div><div class="zeile soft"><span>Nudelsuppe</span><span>10,00 €</span></div></div><div><div class="zeile"><span>Transport</span><span>190,00 ฿</span></div><div class="zeile soft"><span>Fähre</span><span>5,00 €</span></div></div></div>
+</div></figure>
+<figure><figcaption>2. Weiter unten: Kategorien und Dateien</figcaption><div class="app">
+<div class="soft">Gestern · 5.650,00 ฿ · 150,00 €</div>
+<div class="liste"><div><div class="zeile"><span>Unterkunft</span><span>1.900,00 ฿</span></div><div class="zeile soft"><span>Bungalow</span><span>50,00 €</span></div></div><div><div class="zeile"><span>Tauchen</span><span>3.750,00 ฿</span></div><div class="zeile soft"><span>Kurs damals 37,5</span><span>100,00 €</span></div></div></div>
+<h2>Nach Kategorie</h2><div class="liste">
+<div><div class="zeile"><span>Essen</span><span>380,00 ฿ <span class="soft">10,00 €</span></span></div><div class="balken" style="width:6%"></div></div>
+<div><div class="zeile"><span>Unterkunft</span><span>1.900,00 ฿ <span class="soft">50,00 €</span></span></div><div class="balken" style="width:30%"></div></div>
+<div><div class="zeile"><span>Transport</span><span>190,00 ฿ <span class="soft">5,00 €</span></span></div><div class="balken" style="width:3%"></div></div>
+<div><div class="zeile"><span>Tauchen</span><span>3.750,00 ฿ <span class="soft">100,00 €</span></span></div><div class="balken" style="width:61%"></div></div>
+<div class="zeile"><span>Einkauf</span><span>0,00 ฿ <span class="soft">0,00 €</span></span></div>
+<div class="zeile"><span>Sonstiges</span><span>0,00 ฿ <span class="soft">0,00 €</span></span></div></div>
+<h2>Dateien</h2><button>Tabelle für Excel (CSV)</button><div class="summen"><button>Sicherung speichern</button><button>Wiederherstellen</button></div>
+</div></figure>
+<figure><figcaption>3. Erster Start: Kurs fehlt</figcaption><div class="app">
+<h1>Reisekasse</h1><div class="karte" style="display:grid;gap:12px;padding:16px"><b>Welcher Kurs gilt?</b><span class="soft">Trag ein, wie viele Baht du für 1 € bekommst. Du kannst den Kurs jederzeit ändern. Alte Ausgaben behalten ihren.</span><label>1 € = … Baht<span class="feld">&nbsp;</span></label><button class="haupt">Kurs übernehmen</button></div></div>
+<figcaption style="margin-top:28px">4. Ausgabe antippen: ändern oder löschen</figcaption><div class="app">
+<div class="zeile"><h1>Ausgabe ändern</h1><button>Abbrechen</button></div>
+<label>Betrag in Baht<span class="feld" style="border-color:var(--warn)">-380</span></label><p class="warn">Der Betrag muss größer als 0 sein.</p>
+<div class="kat"><button class="an">Essen</button><button>Unterkunft</button><button>Transport</button><button>Tauchen</button><button>Einkauf</button><button>Sonstiges</button></div>
+<div class="zwei"><label>Notiz<span class="feld">Nudelsuppe</span></label><label>Datum<span class="feld">30.12.2026</span></label></div>
+<span class="soft">Kurs dieser Ausgabe: 1 € = 38 ฿</span>
+<button class="haupt">Änderung speichern</button><button class="weg">Löschen …</button></div></figure>
+</div></body></html>

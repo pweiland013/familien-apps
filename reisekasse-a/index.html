@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Reisekasse</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no,date=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reisekasse">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1d2023">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#1d2023;--card:#272b2f;--line:#3b4146;--rand:#7d868c;--ink:#eeece8;--soft:#adb2b5;--acc:#8fbcae;--accbg:#2f423d;--warn:#eba59a}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}html.fest{overflow:hidden}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:520px;margin:auto;padding:12px 16px 40px}main,form,section,.karte.frage{display:grid;gap:12px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:17px;margin-top:12px}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.zeile>:last-child{text-align:right}.zeile>:first-child{overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;padding:9px 12px;margin:0;width:100%}
+input{border-color:var(--rand);-webkit-appearance:none;appearance:none}input::placeholder{color:var(--soft);opacity:1}
+input[type=date]{text-align:left}input::-webkit-date-and-time-value{text-align:left}
+button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.5}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.liste .zeile>:last-child{flex:none;max-width:72%}
+.zeile button{width:auto;min-height:44px;flex:none}#kursKnopf{color:var(--acc)}
+.zweier{display:grid;grid-template-columns:1fr 1fr;gap:10px}.karte{background:var(--card);border-radius:14px;padding:10px 12px;overflow-wrap:anywhere}.karte.frage{padding:16px}
+.karte b{display:block;font-size:19px}.soft,small{color:var(--soft);font-size:14px}
+.betrag{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:4px 14px}
+.betrag input{flex:1;border:0;background:none;padding:4px 0;font-size:32px;font-weight:600;outline:0}.betrag:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.betrag input::placeholder{font-weight:400}.betrag output{color:var(--acc);font-size:19px;white-space:nowrap}
+.kat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kat button{padding:8px 2px;font-size:15px}.kat [aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+.notizdatum{display:grid;grid-template-columns:1.15fr 1fr;gap:8px}
+button.haupt{background:var(--acc);border-color:var(--acc);color:#14201c;font-weight:650}button.weg{color:var(--warn)}
+label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label input{font-size:17px;color:var(--ink)}
+.liste{background:var(--card);border-radius:14px;padding:0 12px}.liste>*{border-top:1px solid var(--line)}.liste>:first-child{border-top:0}
+.liste>button{display:block;background:none;border-width:1px 0 0;border-radius:0;padding:10px 0;text-align:left}.liste>div{padding:10px 0}
+.zeile .soft{white-space:nowrap}.zeile .soft.notiz{white-space:normal}.balken{height:3px;border-radius:2px;background:var(--acc);margin-top:6px}
+.warn{color:var(--warn);font-size:15px}.ok{color:var(--acc);font-size:15px}
+dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:520px;height:100%;max-height:100%;background:var(--bg);color:var(--ink);overflow:auto}dialog form{padding:12px 16px 40px}dialog::backdrop{background:#111315}
+</style></head><body>
+<main>
+  <div class="zeile"><h1>Reisekasse</h1><button id="kursKnopf" type="button" aria-label="Kurs ändern" hidden></button></div>
+  <p id="hinweis" class="warn" role="alert" hidden></p>
+  <p id="tabHinweis" class="soft" hidden>Leg die App zuerst auf den Home-Bildschirm: „Teilen“, dann „Zum Home-Bildschirm“. Öffne sie dort einmal mit Netz und trag erst dann Ausgaben ein. Safari kann Daten in einem Tab nach einigen Tagen löschen, und die App auf dem Home-Bildschirm sieht sie nicht.</p>
+  <form id="kursForm" class="karte frage" novalidate hidden>
+    <b id="kursTitel"></b>
+    <p class="soft">Trag ein, wie viele Baht du für 1 € bekommst. Du kannst den Kurs jederzeit ändern. Alte Ausgaben behalten ihren.</p>
+    <label>1 € = … Baht<input id="kursFeld" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label>
+    <p id="kursFehler" class="warn" role="alert" hidden></p>
+    <button class="haupt">Kurs übernehmen</button><button id="kursAbbruch" type="button">Abbrechen</button>
+  </form>
+  <div id="summen" class="zweier">
+    <div class="karte"><small>Heute</small><b id="heuteBaht"></b><span id="heuteEuro"></span></div>
+    <div class="karte"><small>Gesamt</small><b id="gesamtBaht"></b><span id="gesamtEuro"></span></div>
+  </div>
+  <form id="neu" novalidate>
+    <div class="betrag"><input id="betrag" inputmode="decimal" autocomplete="off" placeholder="Baht" aria-label="Betrag in Baht" enterkeyhint="done"><output id="vorschau" for="betrag"></output></div>
+    <div id="kat" class="kat" role="group" aria-label="Kategorie"></div>
+    <div class="notizdatum"><input id="notiz" placeholder="Notiz (optional)" aria-label="Notiz (optional)" autocomplete="off" enterkeyhint="done"><input id="datum" type="date" aria-label="Datum"></div>
+    <p id="neuFehler" class="warn" role="alert" hidden></p>
+    <button id="speichern" class="haupt">Speichern</button>
+    <p id="gespeichert" class="ok" role="status"></p>
+  </form>
+  <section id="ausgaben"><h2>Ausgaben</h2><div id="tage" style="display:grid;gap:10px"></div></section>
+  <section id="kategorien"><h2>Nach Kategorie</h2><div id="katSummen" class="liste"></div></section>
+  <section><h2>Dateien</h2>
+    <button id="csv" type="button">Tabelle für Excel (CSV)</button>
+    <div class="zweier"><button id="sichern" type="button">Sicherung speichern</button><button id="holen" type="button">Wiederherstellen</button></div>
+    <button id="defekt" type="button" hidden>Unlesbare Daten als Datei sichern</button>
+    <input id="datei" type="file" aria-label="Sicherungsdatei" hidden>
+    <p id="dateiFehler" class="warn" role="alert" hidden></p><p id="dateiOk" class="ok" role="status"></p>
+    <p class="soft">Deine Daten liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung.</p>
+    <p id="offline" class="soft"></p>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitel"><form id="alt" novalidate>
+  <div class="zeile"><h1 id="dialogTitel">Ausgabe ändern</h1><button id="altAbbruch" type="button">Abbrechen</button></div>
+  <label>Betrag in Baht<input id="altBetrag" inputmode="decimal" autocomplete="off"></label>
+  <div id="altKat" class="kat" role="group" aria-label="Kategorie"></div>
+  <label>Notiz<input id="altNotiz" autocomplete="off"></label>
+  <div class="zweier"><label>Datum<input id="altDatum" type="date"></label><label>Kurs: 1 € = … Baht<input id="altKurs" inputmode="decimal" autocomplete="off"></label></div>
+  <p class="soft">Der Kurs gilt nur für diese Ausgabe.</p>
+  <p>Ergibt <output id="altVorschau" class="ok"></output></p>
+  <p id="altFehler" class="warn" role="alert" hidden></p>
+  <button class="haupt">Änderung speichern</button><button id="loeschen" class="weg" type="button">Löschen …</button>
+</form></dialog>
+<script src="logik.js"></script>
+<script>
+'use strict';
+const L = Logik, KEY = 'reisekasse-a-daten', $ = id => document.getElementById(id);
+let S = L.leer(), heute = '', datumGewaehlt = false, kursOffen = false, bearbeitet = null, zuletzt = -Infinity;
+
+const zeige = (el, text) => { el.textContent = text || ''; el.hidden = !text; };
+const el = (tag, klasse, ...kinder) => { const e = document.createElement(tag); if (klasse) e.className = klasse; e.append(...kinder); return e; };
+const tastaturZu = () => { if (document.activeElement) document.activeElement.blur(); };
+
+/* Speicher */
+function lesen() {
+  const roh = localStorage.getItem(KEY);
+  if (roh === null) return L.leer();
+  const r = L.lies(roh);
+  if (r.stand) return r.stand;
+  // Unlesbares nie überschreiben, sondern beiseitelegen.
+  localStorage.setItem('reisekasse-a-defekt-' + Date.now(), roh);
+  localStorage.removeItem(KEY);
+  zeige($('hinweis'), 'Die gespeicherten Daten waren nicht lesbar und wurden beiseitegelegt. Stell am besten deine letzte Sicherung wieder her.');
+  return L.leer();
+}
+// Liest frisch, damit ein zweites Fenster nichts überschreibt. Erst nach dem Schreiben gilt die Änderung.
+// `tu` darf einen Fehlertext liefern, dann wird nichts geschrieben.
+function aendern(tu, ersetzen) {
+  let f;
+  try {
+    const neu = lesen();
+    // Gespeichertes ist verschwunden, die Anzeige hat es noch: nicht mit einem leeren Stand überschreiben.
+    if (!ersetzen && localStorage.getItem(KEY) === null && (S.kurs !== null || S.ausgaben.length))
+      return 'Die gespeicherten Daten sind nicht mehr da. Tippe unten auf „Sicherung speichern“ und stelle diese Datei danach wieder her.';
+    f = tu(neu);
+    if (!f) localStorage.setItem(KEY, L.packe(neu));
+    S = neu;
+  } catch (e) { return 'Das konnte nicht gespeichert werden. Der Speicher des Browsers ist voll oder gesperrt.'; }
+  zeichne(); return f || '';
+}
+function defekte() { try { return Object.keys(localStorage).filter(k => k.startsWith('reisekasse-a-defekt-')); } catch (e) { return []; } }
+function laden() {
+  try { S = lesen(); } catch (e) { zeige($('hinweis'), 'Der Browser erlaubt hier kein Speichern. Öffne die App nicht im privaten Modus.'); }
+  zeichne();
+}
+
+/* Kategorien */
+function katGruppe(kasten, danach) {
+  let wahl = '';
+  const knoepfe = L.KATEGORIEN.map(name => {
+    const b = el('button', '', name); b.type = 'button';
+    b.onclick = () => { tastaturZu(); gruppe.wert = name; danach(); };
+    return b;
+  });
+  kasten.append(...knoepfe);
+  const gruppe = { get wert() { return wahl; }, set wert(v) { wahl = v; knoepfe.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === v))); } };
+  gruppe.wert = ''; return gruppe;
+}
+const neuKat = katGruppe($('kat'), () => zeige($('neuFehler'))), altKat = katGruppe($('altKat'), () => zeige($('altFehler')));
+
+/* Anzeige */
+function zeichne() {
+  heute = L.tag(new Date());
+  if (!datumGewaehlt) $('datum').value = heute;
+  const hat = S.ausgaben.length > 0, ohneKurs = S.kurs === null, s = L.summen(S.ausgaben, heute);
+  $('kursForm').hidden = !(ohneKurs || kursOffen); $('kursAbbruch').hidden = ohneKurs;
+  $('kursTitel').textContent = ohneKurs ? 'Welcher Kurs gilt?' : 'Neuer Kurs';
+  $('kursKnopf').hidden = ohneKurs || kursOffen;
+  if (!ohneKurs) $('kursKnopf').textContent = '1 € = ' + L.kursText(S.kurs) + ' ฿';
+  $('neu').hidden = ohneKurs || kursOffen;
+  $('summen').hidden = $('kategorien').hidden = ohneKurs && !hat; $('ausgaben').hidden = !hat;
+  $('heuteBaht').textContent = L.baht(s.heute.satang); $('heuteEuro').textContent = L.euro(s.heute.cent);
+  $('gesamtBaht').textContent = L.baht(s.gesamt.satang); $('gesamtEuro').textContent = L.euro(s.gesamt.cent);
+  $('tage').replaceChildren(...L.nachTagen(S.ausgaben).flatMap(t => {
+    const sum = L.summe(t.ausgaben);
+    return [el('div', 'soft', `${L.tagName(t.datum, heute)} · ${L.baht(sum.satang)} · ${L.euro(sum.cent)}`), el('div', 'liste', ...t.ausgaben.map(eintrag))];
+  }));
+  $('katSummen').replaceChildren(...s.kategorien.map(k => {
+    const balken = el('div', 'balken'); balken.style.width = s.gesamt.satang ? k.satang / s.gesamt.satang * 100 + '%' : '0';
+    return el('div', '', el('div', 'zeile', el('span', '', k.name), el('span', '', L.baht(k.satang) + ' ', el('span', 'soft', L.euro(k.cent)))), balken);
+  }));
+  $('csv').disabled = !hat; $('sichern').disabled = ohneKurs && !hat;
+  $('defekt').hidden = !defekte().length;
+  vorschau();
+}
+function eintrag(a) {
+  const info = [a.notiz, a.kurs !== S.kurs && 'Kurs ' + L.kursText(a.kurs)].filter(Boolean).join(' · ');
+  const b = el('button', '', el('div', 'zeile', el('span', '', a.kategorie), el('span', '', L.baht(a.satang))),
+    el('div', 'zeile', el('span', 'soft notiz', info), el('span', 'soft', L.euro(L.cent(a.satang, a.kurs)))));
+  b.type = 'button'; b.dataset.id = a.id; b.onclick = () => oeffne(a.id); return b;
+}
+function vorschau() {
+  const r = L.betrag($('betrag').value);
+  $('vorschau').textContent = r.wert && S.kurs ? '= ' + L.euro(L.cent(r.wert, S.kurs)) : '= … €';
+}
+function altVorschau() {
+  const b = L.betrag($('altBetrag').value), k = L.kurs($('altKurs').value);
+  $('altVorschau').textContent = b.wert && k.wert ? L.euro(L.cent(b.wert, k.wert)) : '… €';
+}
+
+/* Kurs */
+$('kursKnopf').onclick = () => { kursOffen = true; $('kursFeld').value = L.kursText(S.kurs); zeichne(); $('kursFeld').focus(); $('kursFeld').select(); };
+$('kursAbbruch').onclick = () => { kursOffen = false; zeige($('kursFehler')); zeichne(); };
+$('kursForm').onsubmit = e => {
+  e.preventDefault();
+  const r = L.kurs($('kursFeld').value);
+  if (r.fehler) return zeige($('kursFehler'), r.fehler);
+  const vorher = kursOffen; kursOffen = false;
+  const f = aendern(s => { s.kurs = r.wert; });
+  if (f) kursOffen = vorher; else tastaturZu();
+  zeige($('kursFehler'), f);
+};
+
+/* Neue Ausgabe */
+// „Fertig“ schließt nur die Tastatur, gespeichert wird mit dem Knopf.
+$('betrag').onkeydown = $('notiz').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); tastaturZu(); } };
+$('betrag').oninput = () => { zeige($('neuFehler')); $('gespeichert').textContent = ''; vorschau(); };
+$('datum').onchange = () => { datumGewaehlt = !!$('datum').value; if (!datumGewaehlt) $('datum').value = heute; };
+$('neu').onsubmit = e => {
+  e.preventDefault();
+  if (performance.now() - zuletzt < 700) return; // Doppeltipp
+  tastaturZu();
+  const b = L.betrag($('betrag').value), datum = datumGewaehlt ? $('datum').value : L.tag(new Date());
+  const fehler = b.fehler || (!neuKat.wert && 'Bitte wähle eine Kategorie.') || (!L.datumOk(datum) && 'Bitte wähle ein gültiges Datum.');
+  $('gespeichert').textContent = '';
+  if (fehler) return zeige($('neuFehler'), fehler);
+  let a;
+  const f = aendern(s => {
+    if (s.kurs === null) return 'Bitte trag zuerst einen Kurs ein.';
+    a = { id: Date.now().toString(36) + Math.random().toString(36).slice(2), satang: b.wert, kategorie: neuKat.wert, notiz: L.notiz($('notiz').value), datum, kurs: s.kurs };
+    s.ausgaben.push(a);
+  });
+  zeige($('neuFehler'), f);
+  if (f) return;
+  zuletzt = performance.now(); $('betrag').value = $('notiz').value = ''; neuKat.wert = ''; datumGewaehlt = false; zeichne();
+  $('gespeichert').textContent = `Gespeichert: ${a.kategorie}, ${L.baht(a.satang)} = ${L.euro(L.cent(a.satang, a.kurs))}`;
+};
+
+/* Ändern und Löschen */
+function oeffne(id) {
+  const a = S.ausgaben.find(x => x.id === id); if (!a) return;
+  bearbeitet = id; $('altBetrag').value = L.eingabe(a.satang); altKat.wert = a.kategorie; $('altNotiz').value = a.notiz;
+  $('altDatum').value = a.datum; $('altKurs').value = L.kursText(a.kurs); zeige($('altFehler')); altVorschau();
+  document.documentElement.classList.add('fest'); $('dialog').showModal(); $('dialog').scrollTop = 0;
+}
+$('dialog').onclose = () => { bearbeitet = null; document.documentElement.classList.remove('fest'); };
+$('altAbbruch').onclick = () => $('dialog').close();
+$('altBetrag').oninput = $('altKurs').oninput = () => { zeige($('altFehler')); altVorschau(); };
+$('alt').onsubmit = e => {
+  e.preventDefault(); tastaturZu();
+  const b = L.betrag($('altBetrag').value), k = L.kurs($('altKurs').value), datum = $('altDatum').value;
+  const fehler = b.fehler || (!L.datumOk(datum) && 'Bitte wähle ein gültiges Datum.') || k.fehler;
+  if (fehler) return zeige($('altFehler'), fehler);
+  const f = aendern(s => {
+    const a = s.ausgaben.find(x => x.id === bearbeitet);
+    if (!a) return 'Diese Ausgabe wurde inzwischen in einem anderen Fenster gelöscht. Es wurde nichts gespeichert.';
+    Object.assign(a, { satang: b.wert, kategorie: altKat.wert, notiz: L.notiz($('altNotiz').value), datum, kurs: k.wert });
+  });
+  if (f) zeige($('altFehler'), f); else $('dialog').close();
+};
+$('loeschen').onclick = () => {
+  const a = S.ausgaben.find(x => x.id === bearbeitet);
+  if (!a || !confirm(`${a.kategorie}, ${L.baht(a.satang)} vom ${L.datumText(a.datum)} wirklich löschen?`)) return;
+  const f = aendern(s => { s.ausgaben = s.ausgaben.filter(x => x.id !== a.id); });
+  if (f) zeige($('altFehler'), f); else $('dialog').close();
+};
+
+/* Dateien */
+async function gibDatei(name, typ, text) {
+  zeige($('dateiFehler')); $('dateiOk').textContent = '';
+  const datei = new File([text], name, { type: typ });
+  // Auf dem iPhone öffnet das den Teilen-Dialog mit „In Dateien sichern“.
+  if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [datei] })) {
+    try { await navigator.share({ files: [datei] }); $('dateiOk').textContent = name + ' wurde übergeben.'; return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = el('a'); a.href = URL.createObjectURL(datei); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('dateiOk').textContent = name + ' wurde erstellt.';
+}
+$('csv').onclick = () => gibDatei(`reisekasse-${heute}.csv`, 'text/csv', L.csv(S.ausgaben));
+$('sichern').onclick = () => gibDatei(`reisekasse-sicherung-${heute}.json`, 'application/json', L.packe(S, new Date().toISOString()));
+$('defekt').onclick = () => gibDatei(`reisekasse-unlesbar-${heute}.txt`, 'text/plain', defekte().map(k => localStorage.getItem(k)).join('\n'));
+$('holen').onclick = () => $('datei').click();
+$('datei').onchange = async () => {
+  const datei = $('datei').files[0]; if (!datei) return;
+  zeige($('dateiFehler')); $('dateiOk').textContent = '';
+  let r; try { r = L.lies(await datei.text()); } catch (e) { r = { fehler: 'Die Datei konnte nicht gelesen werden.' }; }
+  $('datei').value = '';
+  if (r.fehler) return zeige($('dateiFehler'), r.fehler + ' Deine Daten sind unverändert.');
+  const n = r.stand.ausgaben.length;
+  if ((S.ausgaben.length || S.kurs !== null) && !confirm(`Alle Daten auf diesem Gerät ersetzen? Jetzt: ${S.ausgaben.length} Ausgaben. Danach: ${n} Ausgaben aus der Sicherung.`)) return;
+  const f = aendern(s => { s.kurs = r.stand.kurs; s.ausgaben = r.stand.ausgaben; }, true);
+  zeige($('dateiFehler'), f); if (!f) { zeige($('hinweis')); $('dateiOk').textContent = `Wiederhergestellt: ${n} Ausgaben.`; }
+};
+
+/* Tageswechsel, zweites Fenster, offline */
+const pruefeTag = () => { if (L.tag(new Date()) !== heute) zeichne(); };
+document.addEventListener('visibilitychange', pruefeTag); addEventListener('pageshow', pruefeTag); addEventListener('focus', pruefeTag); setInterval(pruefeTag, 20000);
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) laden(); });
+$('notiz').maxLength = $('altNotiz').maxLength = L.NOTIZ_MAX;
+$('tabHinweis').hidden = navigator.standalone !== false; // gibt es nur auf iPhone und iPad
+laden();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'Bereit für den Flugmodus.'; });
+}
+</script></body></html>
