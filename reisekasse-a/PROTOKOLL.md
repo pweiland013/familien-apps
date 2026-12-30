@@ -19,7 +19,7 @@ In den Tests selbst:
 | Nr. | Schwere | Befund | Ergebnis |
 |---|---|---|---|
 | R1 | mittel | Lange Notiz schiebt den Eurobetrag aus der Karte | behoben, Test ergänzt |
-| R2 | mittel | Kein Hinweis auf den Home-Bildschirm, möglicher Datenverlust im Safari-Tab | Hinweis ergänzt, erscheint nur auf iPhone und iPad im Tab; dort noch nicht geprüft |
+| R2 | mittel | Kein Hinweis auf den Home-Bildschirm, möglicher Datenverlust im Safari-Tab | Hinweis ergänzt, erscheint nur auf iPhone und iPad im Tab; auf dem iPhone geprüft |
 | R3 | niedrig | Nach Zurückstellen der Uhr speichert die App nicht | behoben, Test ergänzt |
 | R4 | niedrig | „Fertig“ im Notizfeld speichert sofort | behoben: schließt nur die Tastatur, Test ergänzt |
 | R5 | niedrig | Falsche Meldung, wenn gespeicherte Daten verschwunden sind | behoben, Test ergänzt |
@@ -35,7 +35,10 @@ Nicht vom Reviewer gemeldet, aufgefallen beim Beheben von R5:
 | E1 | hoch (Datenverlust, aber seltene Lage) | Waren die gespeicherten Daten bei offener App verschwunden, verwarf Löschen oder ein neuer Kurs auch die noch angezeigten Ausgaben | behoben: Es wird nichts überschrieben, die App rät zu Sicherung und Wiederherstellen. Test für das Löschen ergänzt |
 
 ## Fehler, die der Auftraggeber findet
-Noch keine gemeldet.
+Keine. Der Test auf dem iPhone und in Excel ist bestanden.
+
+## Zusätzliche unabhängige Prüfung
+Ein Claude-Chat außerhalb dieses Ablaufs hat den Commit `5a70ff4` geprüft: kein Befund. E1 wurde dort auch für den Kurswechsel getestet. (Angabe des Auftraggebers)
 
 ## Korrekturrunden
 - An der App: 1 (nach dem Review)

@@ -4,6 +4,7 @@ Kleine Web-Apps fürs Handy, ohne Konto und ohne Server.
 
 - [Tagesplaner](https://pweiland013.github.io/familien-apps/tagesplaner/): Aufgaben, Stundenplan, Hobbys und Tagesplan ([Anleitung](tagesplaner/README.md))
 - [Bücherregal](https://pweiland013.github.io/familien-apps/buecherregal/): eigene Bücher fotografieren, in mehrere Regale einräumen und dekorieren ([Widget fürs iPhone](buecherregal/widget/README.md))
+- [Reisekasse](https://pweiland013.github.io/familien-apps/reisekasse-a/): Ausgaben in Baht erfassen und in Euro sehen, auch ohne Netz
 
 ## Regeln
 - Dieses Repository ist öffentlich: keine Namen, Schulen, Fotos oder andere persönlichen Angaben und keine Zugangsdaten.
